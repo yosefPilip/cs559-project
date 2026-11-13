@@ -24,3 +24,10 @@ dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local dataset files; keep large data out of GitHub
+data/raw/
+data/processed/
+data/processed_demo/
+*.h5
+*.hdf5
