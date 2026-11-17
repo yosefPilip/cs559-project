@@ -1,7 +1,7 @@
 """Convert selected images from Galaxy10_DECals.h5 into PNG files.
 
 Install h5py if needed, then run for a small first sample:
-python src/convert_galaxy10.py --h5 Galaxy10_DECals.h5 --output-dir data/raw --count 100
+python -m src.data.convert_galaxy10 --h5 Galaxy10_DECals.h5 --output-dir data/raw --count 100
 """
 
 from __future__ import annotations

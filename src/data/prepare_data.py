@@ -68,14 +68,30 @@ def center_crop(image: np.ndarray, patch_size: int) -> np.ndarray:
     return image[top : top + patch_size, left : left + patch_size]
 
 
-def degrade(image: np.ndarray, rng: np.random.Generator) -> np.ndarray:
-    sigma = float(rng.choice([0.8, 1.2, 1.8]))
+BLUR_SIGMAS = [0.8, 1.2, 1.8]  # Gaussian PSF sigma in pixels, one picked per image
+EXPOSURE = 80.0               # Poisson scale: higher = less shot noise
+READ_NOISE = 0.015            # std of additive Gaussian noise
+
+
+def degrade(image: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray, dict]:
+    """Blur + noise one image. Returns (degraded image, parameters used).
+
+    The parameters go into manifest.json so the classical methods know the true PSF.
+    Do not change the order of the rng calls: regenerating with the same seed must give
+    byte-identical images to the data everyone already has.
+    """
+    sigma = float(rng.choice(BLUR_SIGMAS))
     blurred = gaussian_filter(image, sigma=(sigma, sigma, 0))
     # Poisson noise models photon-counting noise after a simple exposure scale.
-    exposure = 80.0
-    noisy = rng.poisson(np.clip(blurred, 0, 1) * exposure) / exposure
-    noisy += rng.normal(0, 0.015, size=noisy.shape)
-    return np.clip(noisy, 0, 1).astype(np.float32)
+    noisy = rng.poisson(np.clip(blurred, 0, 1) * EXPOSURE) / EXPOSURE
+    noisy += rng.normal(0, READ_NOISE, size=noisy.shape)
+    params = {
+        "psf_type": "gaussian",
+        "psf_sigma": sigma,
+        "exposure": EXPOSURE,
+        "read_noise": READ_NOISE,
+    }
+    return np.clip(noisy, 0, 1).astype(np.float32), params
 
 
 def save_image(array: np.ndarray, path: Path) -> None:
@@ -119,7 +135,10 @@ def main() -> None:
     manifest = {
         "seed": args.seed,
         "patch_size": args.patch_size,
-        "degradation": "Gaussian blur sigma in {0.8, 1.2, 1.8} + Poisson noise + Gaussian noise std 0.015",
+        "degradation": (
+            f"Gaussian blur sigma in {set(BLUR_SIGMAS)} + Poisson noise (exposure {EXPOSURE}) "
+            f"+ Gaussian noise std {READ_NOISE}"
+        ),
         "splits": {},
     }
     for split, split_items in split_paths.items():
@@ -130,11 +149,11 @@ def main() -> None:
         manifest["splits"][split] = []
         for index, path in enumerate(split_items):
             sharp = center_crop(read_image(path), args.patch_size)
-            degraded = degrade(sharp, rng)
+            degraded, params = degrade(sharp, rng)
             name = f"{index:05d}.png"
             save_image(sharp, sharp_dir / name)
             save_image(degraded, degraded_dir / name)
-            manifest["splits"][split].append({"source": str(path), "file": name})
+            manifest["splits"][split].append({"source": path.as_posix(), "file": name, **params})
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     (args.output_dir / "manifest.json").write_text(json.dumps(manifest, indent=2))

@@ -1,0 +1,11 @@
+# Core (data, classical methods, evaluation, figures)
+numpy>=1.24
+Pillow>=10.0
+scipy>=1.10
+scikit-image>=0.22
+matplotlib>=3.7
+h5py>=3.9        # only needed to convert the raw Galaxy10 .h5 file
+pytest>=7.4
+
+# Deep learning. CPU build installs from PyPI; for a GPU build follow https://pytorch.org/get-started
+torch>=2.1
