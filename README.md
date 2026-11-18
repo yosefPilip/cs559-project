@@ -95,12 +95,16 @@ docs/           plan, data notes, check-in draft
 
 Training, evaluation and visualization are separate scripts, as the project guide requires.
 
-## Workflow
+## Rules so nothing gets overwritten or broken
 
-1. `git pull` on `main`, then branch: `git checkout -b your-name/what-youre-doing`
-2. Work on your own files. Run `python -m pytest` before pushing; your test should go
-   from *skipped* to *passed*.
-3. Commit the small results (CSVs in `results/metrics|logs|sweeps`, PNGs in `results/figures`).
-   Never commit data, images in `results/<method>/` or checkpoints.
-4. Push, open a PR and tag one teammate to review. Merge after one approval.
-5. Post a 3-line update in Discord every 2 days: **done / doing next / blocked on**.
+1. **Never push to `main`.** Make a branch (`git checkout -b your-name/thing`), push it and
+   open a pull request.
+2. **Only edit your own files** (the table above, or `OWNER:` at the top of each file).
+   The shared files in `src/common/`, `src/data/psf.py` and `src/eval/metrics.py` are used
+   by everyone, so ask before changing them.
+3. **Run `python -m pytest` before opening a PR.** Nothing should *fail* (*skipped* is fine).
+   GitHub runs the same tests on every PR automatically.
+4. **Don't commit data, model checkpoints or output images.** `.gitignore` already blocks
+   them. Results CSVs and report figures are fine to commit.
+5. **Pull before you start:** `git checkout main && git pull`, then
+   `git checkout your-branch && git merge main`.
