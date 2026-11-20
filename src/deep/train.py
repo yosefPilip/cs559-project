@@ -32,9 +32,10 @@ from pathlib import Path
 import numpy as np
 import torch
 from torch import nn
-from torch.utils.data import Dataset, DataLoader
+from torch.utils.data import DataLoader
 
-from src.common.io import DATA_DIR, iter_split
+from src.common.io import DATA_DIR
+from src.deep.dataset import PairedDataset
 from src.deep.unet import UNet
 from src.deep.checkpoint import save_checkpoint
 from src.eval.metrics import psnr
@@ -57,69 +58,6 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--device", default="cuda_if_available")
     p.add_argument("--data-dir", type=Path, default=DATA_DIR)
     return p.parse_args()
-
-
-class PairedDataset(Dataset):
-    """Dataset containing corresponding degraded and sharp images."""
-
-    def __init__(
-        self,
-        split: str,
-        data_dir: Path,
-        augment: bool = False,
-        limit: int | None = None,
-    ):
-        self.samples = list(iter_split(split, data_dir))
-        self.augment = augment
-
-        if limit is not None:
-            self.samples = self.samples[:limit]
-
-        if not self.samples:
-            raise RuntimeError(f"No images found in split: {split}")
-
-    def __len__(self):
-        return len(self.samples)
-
-    def __getitem__(self, index):
-        _, degraded, sharp = self.samples[index]
-
-        # Convert HWC NumPy images into CHW PyTorch tensors.
-        degraded = torch.from_numpy(
-            np.ascontiguousarray(degraded.transpose(2, 0, 1))
-        )
-        sharp = torch.from_numpy(
-            np.ascontiguousarray(sharp.transpose(2, 0, 1))
-        )
-
-        if self.augment:
-            # Horizontal flip.
-            if random.random() < 0.5:
-                degraded = torch.flip(degraded, dims=[2])
-                sharp = torch.flip(sharp, dims=[2])
-
-            # Vertical flip.
-            if random.random() < 0.5:
-                degraded = torch.flip(degraded, dims=[1])
-                sharp = torch.flip(sharp, dims=[1])
-
-            # Random 90-degree rotations.
-            # Restrict rectangular images to 0 or 180 degrees so that
-            # their dimensions remain consistent within a batch.
-            if degraded.shape[1] == degraded.shape[2]:
-                rotations = random.randint(0, 3)
-            else:
-                rotations = random.choice([0, 2])
-
-            if rotations:
-                degraded = torch.rot90(
-                    degraded, rotations, dims=[1, 2]
-                )
-                sharp = torch.rot90(
-                    sharp, rotations, dims=[1, 2]
-                )
-
-        return degraded.contiguous(), sharp.contiguous()
 
 
 def get_device(device_arg: str) -> torch.device:
