@@ -181,7 +181,6 @@ ablation/sensitivity runs will use a free Google Colab GPU. 128×128 inputs and 
      the "correct" PSF is not the best choice.
   3. **Wiener has a narrow sweet spot.** Too small a K amplifies noise, and too large a K
      leaves the image blurry (PSNR 30.1 dB at K = 0.1 but 23.3 dB at K = 1; Figure 4).
-
   4. **One Wiener setting cannot fit every image.** The single best K helps the heavily
      blurred images (σ = 1.8) but makes lightly blurred ones (σ = 0.8) *worse than doing
      nothing* (e.g. 26.9 dB vs. 28.1 dB for the input; Figure 1, bottom row). This explains
