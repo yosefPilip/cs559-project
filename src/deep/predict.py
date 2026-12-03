@@ -1,46 +1,83 @@
-"""Run a trained U-Net on a split and save outputs to results/<name>/<split>/.
-
-    python -m src.deep.predict --checkpoint checkpoints/unet_base.pt --split test --name unet
-    python -m src.eval.evaluate --method unet --split test
-"""
+"""Run a trained U-Net on a data split and save reconstructed images."""
 
 from __future__ import annotations
 
 import argparse
 from pathlib import Path
 
+import numpy as np
 import torch
+from PIL import Image
 
-from src.common.io import DATA_DIR, RESULTS_DIR, iter_split, result_path, save_image
+from src.common.io import DATA_DIR, RESULTS_DIR
 from src.deep.checkpoint import load_checkpoint
 
 
-@torch.no_grad()
-def predict(checkpoint: Path, split: str, name: str | None, data_dir: Path = DATA_DIR,
-            results_dir: Path = RESULTS_DIR, device: str = "cpu") -> str:
-    model, ckpt = load_checkpoint(checkpoint, device)
-    name = name or ckpt["run_name"]
-    count = 0
-    for entry, degraded, _ in iter_split(split, data_dir):
-        x = torch.from_numpy(degraded).permute(2, 0, 1).unsqueeze(0).to(device)  # H,W,C -> 1,C,H,W
-        out = model(x).clamp(0, 1)[0].permute(1, 2, 0).cpu().numpy()
-        save_image(out, result_path(name, split, entry["file"], results_dir))
-        count += 1
-    print(f"Saved {count} images to {Path(results_dir) / name / split} "
-          f"(checkpoint epoch {ckpt['epoch']}, val loss {ckpt['val_loss']:.5f})")
-    return name
+def image_to_tensor(path: Path) -> torch.Tensor:
+    image = Image.open(path).convert("RGB")
+    array = np.asarray(image, dtype=np.float32).copy() / 255.0
+
+    tensor = torch.from_numpy(array)
+    return tensor.permute(2, 0, 1).contiguous()
+
+
+def tensor_to_image(tensor: torch.Tensor) -> Image.Image:
+    tensor = tensor.detach().cpu().clamp(0.0, 1.0)
+
+    if tensor.ndim == 4:
+        tensor = tensor[0]
+
+    array = tensor.permute(1, 2, 0).numpy()
+    array = (array * 255.0 + 0.5).astype(np.uint8)
+
+    return Image.fromarray(array, mode="RGB")
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Save U-Net outputs for a split.")
-    p.add_argument("--checkpoint", type=Path, required=True)
-    p.add_argument("--split", default="test")
-    p.add_argument("--name", help="results folder name (default: the checkpoint's run name)")
-    p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
-    p.add_argument("--data-dir", type=Path, default=DATA_DIR)
-    p.add_argument("--results-dir", type=Path, default=RESULTS_DIR)
-    args = p.parse_args()
-    predict(args.checkpoint, args.split, args.name, args.data_dir, args.results_dir, args.device)
+    parser = argparse.ArgumentParser(
+        description="Save U-Net outputs for a data split."
+    )
+    parser.add_argument("--checkpoint", type=Path, required=True)
+    parser.add_argument("--split", default="test")
+    parser.add_argument("--name", default=None)
+    parser.add_argument("--data-dir", type=Path, default=DATA_DIR)
+    parser.add_argument("--results-dir", type=Path, default=RESULTS_DIR)
+    args = parser.parse_args()
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+
+    model, checkpoint = load_checkpoint(
+        args.checkpoint,
+        device=device,
+    )
+    model.to(device)
+    model.eval()
+
+    run_name = args.name or checkpoint.get(
+        "run_name",
+        args.checkpoint.stem,
+    )
+
+    input_dir = args.data_dir / args.split / "degraded"
+    output_dir = args.results_dir / run_name / args.split
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    image_paths = sorted(input_dir.glob("*.png"))
+
+    if not image_paths:
+        raise RuntimeError(f"No PNG images found in {input_dir}")
+
+    with torch.no_grad():
+        for image_path in image_paths:
+            image = image_to_tensor(image_path)
+            image = image.unsqueeze(0).to(device)
+
+            prediction = model(image)
+            output_path = output_dir / image_path.name
+
+            tensor_to_image(prediction).save(output_path)
+
+            print(f"Saved {output_path}")
 
 
 if __name__ == "__main__":
