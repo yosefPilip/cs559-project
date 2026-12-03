@@ -1,0 +1,6 @@
+method,split,n,psnr_mean,psnr_std,ssim_mean,ssim_std
+identity,test,15,28.955,0.49,0.6189,0.0268
+identity,val,15,29.356,0.516,0.6269,0.0384
+rl,test,15,28.466,0.573,0.5948,0.0309
+unet,test,15,32.573,0.716,0.87,0.0166
+wiener,test,15,29.825,1.967,0.7036,0.1079

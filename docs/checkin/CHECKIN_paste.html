@@ -1,0 +1,320 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Check-in: copy and paste</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:820px;margin:24px auto;padding:0 16px;color:#1f2933;line-height:1.45}
+.help{background:#fff8e1;border:1px solid #f0c36d;padding:10px 14px;border-radius:6px;font-size:14px}
+table{border-collapse:collapse;margin:8px 0} th,td{border:1px solid #cbd5e0;padding:4px 8px;vertical-align:top;text-align:left}
+th{background:#edf2f7} .fig{background:#e8f1fb;border:1px dashed #2b6cb0;padding:6px 10px;color:#2b6cb0}
+</style></head><body>
+<div class="help"><b>How to use:</b> click just below this box, press <b>Ctrl+A</b> then <b>Ctrl+C</b>, and paste into the
+check-in text box with <b>Ctrl+V</b>. Delete this yellow box from the pasted text. Then replace each blue
+"[Upload Figure&nbsp;N here]" line with the image, using the text box's image/upload button.</div>
+<h1>Project Check-in</h1>
+<h2>1. Project Title</h2>
+<p><strong>Deconvolving Astronomical Images: Classical Deconvolution vs. Deep Learning for Galaxy Image Restoration</strong></p>
+<h2>2. Team Information</h2>
+<ul>
+<li><strong>Team Name:</strong> Astronomical Deconvolution</li>
+<li><strong>Team Members:</strong> Yosef Pilip, Seth Blanchard, Justin Ogden</li>
+</ul>
+<h2>3. Abstract</h2>
+<p>Ground-based images of galaxies are blurred by the atmosphere and the telescope optics,
+and grainy from photon (shot) noise and sensor read noise. This hides the fine structure
+astronomers use to study galaxy shape and evolution. Recovering the sharp image is called
+deconvolution. It is a classic ill-posed inverse problem: undoing the blur also amplifies
+the noise. We study it on galaxy images from the Galaxy10 DECaLS dataset, which we degrade
+ourselves with a known blur (point spread function, PSF) and realistic Poisson + Gaussian
+noise. This gives exact sharp/degraded pairs for training and evaluation. We compare two
+classical baselines, Wiener filtering and Richardson–Lucy deconvolution, with a U-Net
+trained to map degraded images directly to sharp ones.</p>
+<p>The comparison is deliberately tilted against the network: the classical methods are given
+the exact PSF of every image, while the U-Net sees only the degraded image. Beyond a
+PSNR/SSIM comparison, we test robustness as blur and noise increase, generalization to a
+blur shape never seen in training (a Moffat PSF, closer to real telescopes), and what
+happens when the classical methods are given the wrong PSF. An ablation study isolates
+which U-Net design choices matter. Early experiments already show a non-obvious result:
+at realistic noise levels, noise rather than blur is the dominant problem. More
+Richardson–Lucy iterations steadily reduce quality, and Wiener does best when it smooths
+more than the true blur calls for. In a first end-to-end run, the U-Net, which handles
+denoising and deblurring together, beats the best classical method by 2.7 dB PSNR without
+knowing the PSF. Our central question is when a learned model is worth it over a
+principled classical method, and how each fails, including whether the network invents
+detail that was never there.</p>
+<h2>4. Problem Definition</h2>
+<ul>
+<li><strong>Input:</strong> a blurred, noisy 128×128 RGB galaxy image (pixel values in [0, 1])</li>
+<li><strong>Output:</strong> a restored 128×128 RGB image that estimates the sharp original</li>
+<li><strong>Task type:</strong> <strong>Low-level vision</strong> (image restoration: deconvolution + denoising). A
+    supervised image-to-image problem with paired training data.</li>
+</ul>
+<h2>5. Dataset to Use</h2>
+<ul>
+<li><strong>Dataset name:</strong> Galaxy10 DECaLS</li>
+<li><strong>Source:</strong> https://zenodo.org/records/10845026 (images from the DESI Legacy Imaging
+    Surveys, labels from Galaxy Zoo DECaLS)</li>
+<li><strong>Size:</strong> 17,736 RGB images, 256×256 pixels. We currently use 100 (70 train / 15
+    validation / 15 test) and will scale to ~2,000 (1,400 / 300 / 300).</li>
+<li><strong>Modality:</strong> Image</li>
+<li><strong>Preprocessing plan:</strong><ol>
+<li>Center-crop to 128×128 and scale pixels to [0, 1].</li>
+<li>Synthetic degradation: blur with a Gaussian PSF (σ randomly chosen from 0.8, 1.2 or
+      1.8 pixels), then Poisson noise (photon counting), then Gaussian read noise
+      (σ = 0.015). The exact PSF and noise settings of every image are saved, so the
+      classical methods can use the true PSF.</li>
+<li>Split by source galaxy with a fixed random seed, so no galaxy appears in two splits.</li>
+<li>Training augmentation: random flips and 90° rotations. Galaxies have no preferred
+      orientation, so these are free extra training data.</li>
+<li>Extra test sets (planned): a grid of blur × noise levels for robustness curves, and an
+      out-of-distribution set with a Moffat PSF, wider blur and stronger noise.</li>
+</ol>
+</li>
+<li><strong>Own dataset?</strong> No new data collection. The degradations are synthetic and reproducible
+    from a seed. Ethics: public scientific data, no people or personal information.</li>
+</ul>
+<h2>6. Models to Use</h2>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Role</th>
+<th>Why it's appropriate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identity (the degraded input)</td>
+<td>Reference floor</td>
+<td>Shows how much each method actually improves the image</td>
+</tr>
+<tr>
+<td><strong>Wiener filter</strong></td>
+<td>Classical baseline</td>
+<td>The optimal <em>linear</em> deconvolution for a known PSF and noise level. Works in the Fourier domain and undoes the blur where the signal is strong, but holds back where it would amplify noise. One hyperparameter, K (the noise-to-signal ratio).</td>
+</tr>
+<tr>
+<td><strong>Richardson–Lucy</strong></td>
+<td>Classical baseline</td>
+<td>The standard iterative deconvolution in astronomy. Derived for Poisson noise, the main noise in photon counting. Never produces negative brightness and keeps total flux. Hyperparameter: number of iterations.</td>
+</tr>
+<tr>
+<td><strong>U-Net</strong> (7.8M parameters, 4 levels)</td>
+<td>Deep model</td>
+<td>An encoder-decoder with skip connections. The encoder captures global context, the decoder rebuilds full resolution, and the skip connections carry fine detail across. <strong>Residual learning</strong> (it predicts the correction, not the whole image) is standard for restoration (DnCNN). It learns denoising and deblurring together without being told the PSF. Built with flags (skip connections, residual output, width, depth) so the ablation study is a single setting change.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Pretrained backbone?</strong> No. Restoration needs pixel-precise detail, and features
+    pretrained on everyday photos (ImageNet) don't match astronomical images, which are mostly
+    dark sky with a very high dynamic range. The model is small enough to train from scratch.</li>
+<li><strong>Fine-tuning strategy:</strong> Not applicable (trained from scratch). We choose the learning
+    rate and width on the validation set and keep the checkpoint with the best validation
+    loss.</li>
+</ul>
+<h2>7. Target Customers / Users</h2>
+<ul>
+<li><strong>Amateur astrophotographers:</strong> the largest direct market. Commercial tools such as
+    BlurXTerminator (a paid PixInsight plugin) show people pay for AI deconvolution. They
+    image from backyards under turbulent skies and can't buy better seeing.</li>
+<li><strong>Researchers and sky surveys:</strong> ground-based surveys (DESI Legacy Surveys, Rubin/LSST)
+    image billions of galaxies at seeing-limited resolution. Sharper images help galaxy
+    morphology classification and shape measurement.</li>
+<li><strong>Education and outreach:</strong> clearer images from small telescopes.</li>
+</ul>
+<p><strong>Real-world impact:</strong> more detail from data that already exists, which is far cheaper
+than more telescope time or a space telescope.
+<strong>Market need:</strong> commercial tools exist (which proves demand) but are closed boxes. An
+open, measured comparison helps users trust what a network adds.
+<strong>Deployment scenario:</strong> a post-processing step (a plugin or a batch script) applied to
+stacked images. The PSF is either measured from stars in the frame (classical) or not
+needed at all (U-Net).
+<strong>Key risk we measure:</strong> a network can <em>invent</em> detail. In science that is worse than
+leaving the image blurry, so our failure-case and out-of-distribution tests target it
+directly.</p>
+<h2>8. Technical Plan</h2>
+<p><strong>Pipeline:</strong> Galaxy10 file → crop + degrade + split (true PSF recorded per image) →
+{Wiener, Richardson–Lucy, U-Net} → restored images → PSNR/SSIM per image → tables and
+figures. Training, evaluation and visualization are separate scripts. 15 automated tests
+check every component.</p>
+<p><strong>Training pipeline (U-Net):</strong> L1 loss; Adam optimizer (learning rate 1e-3, cosine decay);
+batch size 16; flip/rotation augmentation; train/validation loss logged every epoch; the
+checkpoint with the best validation loss is kept.</p>
+<p><strong>Classical tuning:</strong> sweep Wiener K (10⁻⁴ to 1) and Richardson–Lucy iterations (1 to 100)
+on the validation set, then run once on test. Settings are never picked on test.</p>
+<p><strong>Evaluation metrics:</strong>
+- <strong>PSNR</strong> (peak signal-to-noise ratio, dB): pixel-level closeness to the sharp target.
+- <strong>SSIM</strong> (structural similarity, 0–1): whether structure and texture match.</p>
+<p>Both are reported as mean ± standard deviation on the test set. Also reported: PSNR vs.
+blur/noise level, PSNR vs. each hyperparameter, an ablation table, and example images
+including worst cases.</p>
+<p><strong>Hardware:</strong> classical methods run in about a minute on a laptop CPU. The 100-image U-Net
+trains on a laptop CPU in about 4 minutes. Full-data training and the ~10
+ablation/sensitivity runs will use a free Google Colab GPU. 128×128 inputs and a
+7.8M-parameter model fit easily in GPU memory.</p>
+<p><strong>Timeline:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Week</th>
+<th>Work</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nov 9</td>
+<td>Topic chosen; dataset found; data pipeline built (100 paired images)</td>
+</tr>
+<tr>
+<td>Nov 16 (this week)</td>
+<td>Shared code framework and tests; Wiener and Richardson–Lucy done; U-Net and training done; first end-to-end results; check-in</td>
+</tr>
+<tr>
+<td>Nov 23</td>
+<td>Real-galaxy runs; scale to ~2,000 images; robustness and out-of-distribution test sets; U-Net learning-rate/width sensitivity</td>
+</tr>
+<tr>
+<td>Nov 30</td>
+<td>Ablation study; wrong-PSF and out-of-distribution tests; failure-case analysis; results freeze</td>
+</tr>
+<tr>
+<td>Final week</td>
+<td>Write the report (≤8 pages), final figures, reproducibility check, submit</td>
+</tr>
+</tbody>
+</table>
+<h2>9. Progress So Far</h2>
+<ul>
+<li><strong>Dataset downloaded?</strong> Yes. Galaxy10 DECaLS, converted to images.</li>
+<li><strong>Preprocessing done?</strong> Yes. 100 paired sharp/degraded images with a 70/15/15 split. We
+    also fixed an early bug: the first version didn't save which blur each image received, so
+    the true PSF is now recorded for every image.</li>
+<li><strong>Baseline implemented?</strong> Yes, all of it:<ul>
+<li>Wiener and Richardson–Lucy (written from scratch and checked against scikit-image)</li>
+<li>a 7.8M-parameter U-Net with training</li>
+<li>evaluation (PSNR/SSIM)</li>
+<li>figure generation</li>
+<li>15 automated tests, all passing</li>
+</ul>
+</li>
+<li><strong>Initial results:</strong> a full end-to-end run on our synthetic star-field set: 100
+    procedurally generated images of stars and an elliptical galaxy, with the <em>same</em> blur,
+    noise and split as the real pipeline. We use it to verify the whole system before the
+    real-galaxy runs, which use exactly the same commands. Test set (15 images):</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>PSNR (dB) ↑</th>
+<th>SSIM ↑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identity (no restoration)</td>
+<td>28.95 ± 0.49</td>
+<td>0.619 ± 0.027</td>
+</tr>
+<tr>
+<td>Richardson–Lucy (1 iteration)</td>
+<td>28.47 ± 0.57</td>
+<td>0.595 ± 0.031</td>
+</tr>
+<tr>
+<td>Wiener (K = 0.1, true PSF)</td>
+<td>29.83 ± 1.97</td>
+<td>0.704 ± 0.108</td>
+</tr>
+<tr>
+<td><strong>U-Net (40 epochs, no PSF given)</strong></td>
+<td><strong>32.57 ± 0.72</strong></td>
+<td><strong>0.870 ± 0.017</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The U-Net beats the best classical method by <strong>+2.7 dB PSNR</strong> and <strong>+0.17 SSIM</strong>,
+even though only the classical methods were given the true PSF. It is also far more
+consistent from image to image (± 0.72 dB vs. ± 1.97 dB for Wiener).</p>
+<p>Classical settings were tuned on the validation set: Wiener K = 0.1, Richardson–Lucy = 1 iteration.</p>
+<ul>
+<li><strong>Training curve:</strong> Training and validation loss fall together from 0.140 / 0.066 to 0.012 / 0.012 over 40 epochs (best validation checkpoint: epoch 39, 33.1 dB validation PSNR). The two curves stay on top of each other, so there is <strong>no overfitting yet</strong>, and they are still slowly falling, so longer training should help. (Figure 2)</li>
+<li><strong>Example outputs:</strong> Figure 1 shows the degraded input, Wiener, Richardson–Lucy, U-Net
+    and the sharp target side by side.</li>
+<li>
+<p><strong>Failure cases so far:</strong></p>
+<ol>
+<li><strong>Richardson–Lucy amplifies noise.</strong> PSNR is highest after a single iteration (28.8 dB
+      on validation) and falls with every further one, down to 20.3 dB after 100 (Figure 3).
+      Each iteration sharpens the noise into speckles faster than it sharpens the galaxy.</li>
+<li><strong>Wiener prefers the "wrong" PSF.</strong> Told the blur is 1.5× wider than it really is,
+      Wiener scores <em>higher</em> (32.7 dB vs. 30.1 dB). A wider assumed blur makes the filter
+      smooth more. At our noise level, removing noise matters more than undoing blur, so
+      the "correct" PSF is not the best choice.</li>
+<li><strong>Wiener has a narrow sweet spot.</strong> Too small a K amplifies noise, and too large a K
+      leaves the image blurry (PSNR 30.1 dB at K = 0.1 but 23.3 dB at K = 1; Figure 4).</li>
+<li><strong>One Wiener setting cannot fit every image.</strong> The single best K helps the heavily
+      blurred images (σ = 1.8) but makes lightly blurred ones (σ = 0.8) <em>worse than doing
+      nothing</em> (e.g. 26.9 dB vs. 28.1 dB for the input; Figure 1, bottom row). This explains
+      Wiener's large spread (± 1.97 dB).</li>
+<li><strong>Every method loses the smallest point sources.</strong> Tiny bright cores (e.g. the compact
+      core in the green galaxy, Figure 1, top row) are erased by all three methods, and the
+      U-Net output is still slightly grainy. For astronomy this is the most important
+      failure to fix, because point sources are stars and galactic nuclei.</li>
+</ol>
+<p>Together these show the main difficulty: <strong>at realistic noise levels, deconvolution
+alone cannot win, because noise dominates.</strong> The U-Net, which learns noise
+suppression and deblurring together, is the only method that clearly beats doing nothing.</p>
+</li>
+</ul>
+<p class="fig">[Upload Figure 1 here: <code>docs/checkin/grid_test.png</code> &mdash; example outputs]</p>
+<p class="fig">[Upload Figure 2 here: <code>docs/checkin/loss_unet_base.png</code> &mdash; U-Net training/validation loss]</p>
+<p class="fig">[Upload Figure 3 here: <code>docs/checkin/sweep_rl_iterations.png</code> &mdash; Richardson&ndash;Lucy PSNR vs. iterations]</p>
+<p class="fig">[Upload Figure 4 here: <code>docs/checkin/sweep_wiener_k.png</code> &mdash; Wiener PSNR vs. K]</p>
+
+<h2>10. Challenges Encountered</h2>
+<table>
+<thead>
+<tr>
+<th>Challenge</th>
+<th>What happened / risk</th>
+<th>How we address it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Missing PSF information</strong></td>
+<td>The first data version didn't save which blur each image got, but classical deconvolution needs the PSF.</td>
+<td>Fixed. The pipeline now records it, and a backfill script recovers it for the existing data by replaying the seeded random draws, verified byte for byte.</td>
+</tr>
+<tr>
+<td><strong>Noise dominates (model instability for classical methods)</strong></td>
+<td>Richardson–Lucy degrades after one iteration and Wiener over-smooths to cope (see Progress).</td>
+<td>Tune on validation and report the full curves. Add noise-level test sets to show exactly where each method breaks. This also motivates the learned model.</td>
+</tr>
+<tr>
+<td><strong>Small dataset → overfitting</strong></td>
+<td>70 training images is few for a 7.8M-parameter network, and 15 test images give noisy averages.</td>
+<td>Scale to ~2,000 images; flip/rotation augmentation; keep the best-validation checkpoint; a training-set-size ablation (100 / 500 / 1,400 images) to measure the effect directly.</td>
+</tr>
+<tr>
+<td><strong>Imperfect ground truth</strong></td>
+<td>DECaLS images are ground-based, so the "sharp" target is already slightly blurred by the atmosphere.</td>
+<td>Define the task relative to the DECaLS image and state it as a limitation. The comparison stays fair because every method has the same target.</td>
+</tr>
+<tr>
+<td><strong>Synthetic vs. real blur (domain shift)</strong></td>
+<td>A model trained on Gaussian blur might fail on real telescope PSFs.</td>
+<td>An out-of-distribution test set (Moffat PSF, wider blur, more noise) measures this explicitly.</td>
+</tr>
+<tr>
+<td><strong>GPU / compute</strong></td>
+<td>Not every team member has a GPU.</td>
+<td>A small model on 128×128 inputs trains on a laptop CPU; full runs on free Colab GPUs.</td>
+</tr>
+<tr>
+<td><strong>Team coordination</strong></td>
+<td>Three people building dependent parts at the same time.</td>
+<td>A shared file contract (each method writes to its own results folder), one scoring script, a test per component, and pull-request reviews.</td>
+</tr>
+</tbody>
+</table>
+</body></html>
