@@ -1,0 +1,34 @@
+% OWNER: Justin. The text below is a factual draft from the code; edit or replace it freely.
+\subsection{Data and degradation model}
+\label{sec:data}
+
+\teammate{Justin}{Draft written from the pipeline code. Edit in your own words, then delete this box.}
+
+We sample 1,000 images from Galaxy10 DECaLS~\cite{galaxy10decals} (256$\times$256 RGB,
+from the DESI Legacy Imaging Surveys~\cite{dey2019}) with a fixed seed. We center-crop
+each to 128$\times$128 and scale pixels to $[0,1]$. Images are split \emph{by source
+galaxy} into 700 training, 150 validation and 150 test images, so no galaxy appears in
+two splits.
+
+Each image is degraded with Eq.~\eqref{eq:forward}. The PSF is a Gaussian with
+$\sigma$ drawn from $\{0.8, 1.2, 1.8\}$ pixels per image, $e=80$ and $\sigma_r=0.015$.
+The PSF type and width used for every image are stored in a manifest. That lets the
+classical methods deconvolve with exactly the kernel that produced the blur, and lets us
+analyse results per blur level.
+
+From the 150 test images we build two stress-test sets that are never used for training
+or tuning:
+\begin{itemize}\setlength\itemsep{1pt}
+  \item \textbf{\texttt{test\_levels}} (300 images): the same galaxies under
+        \emph{strong} ($\sigma{=}2.4$, $e{=}40$, $\sigma_r{=}0.03$) and \emph{severe}
+        ($\sigma{=}3.0$, $e{=}25$, $\sigma_r{=}0.05$) degradation.
+  \item \textbf{\texttt{test\_ood}} (150 images): a Moffat PSF~\cite{moffat1969}
+        ($\beta{=}2.5$, same FWHM as a $\sigma{=}1.8$ Gaussian, $e{=}40$, $\sigma_r{=}0.03$).
+        Its heavier wings match real telescope PSFs better, and the network never sees
+        this shape in training.
+\end{itemize}
+
+\paragraph{Caveat.} DECaLS images are themselves ground-based, so the ``sharp'' targets
+are already seeing-limited. All methods are measured against the same target, so the
+comparison is fair, but absolute numbers describe restoration \emph{to the DECaLS image},
+not to the true sky.

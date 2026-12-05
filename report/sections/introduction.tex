@@ -1,0 +1,47 @@
+% OWNER: Yosef
+\section{Introduction}
+\label{sec:intro}
+
+Every image a ground-based telescope records is a degraded version of the sky. Light
+from each point source is smeared by atmospheric turbulence and the telescope optics
+into a blob described by the \emph{point spread function} (PSF), and the result is
+corrupted by photon shot noise and detector read noise. For galaxies, which are faint
+and extended, this hides the structure astronomers care about: spiral arms, bars, compact
+cores and tidal features. Recovering the sharp image is called \emph{deconvolution}. It is
+a classic ill-posed inverse problem. Blur suppresses fine spatial frequencies, so undoing
+it means amplifying exactly the frequencies where noise dominates~\cite{starck2002}.
+
+Two families of methods attack this problem. Classical methods such as the Wiener
+filter~\cite{wiener1949} and Richardson--Lucy (RL) deconvolution~\cite{richardson1972,lucy1974}
+are principled and interpretable. They need the PSF, and they have one knob that trades
+sharpness against noise. Learned methods such as convolutional encoder-decoders~\cite{ronneberger2015,zhang2017dncnn}
+are trained on examples. They can learn to denoise and deblur together without being told
+the PSF, but they can also \emph{invent} plausible detail that is not in the data, which
+is a serious risk for scientific use~\cite{schawinski2017}. Commercial astrophotography
+tools such as BlurXTerminator~\cite{blurxterminator} show there is real demand for learned
+deconvolution, but they are closed, and their behaviour is hard to audit.
+
+This project asks a concrete question: \emph{on real galaxy images, when is a learned
+model worth it over a principled classical method, and how does each one fail?} We build
+a controlled benchmark on galaxy images from Galaxy10 DECaLS~\cite{galaxy10decals,walmsley2022}.
+We degrade them with a known PSF and realistic Poisson + Gaussian noise, so every degraded
+image has an exact sharp target. We deliberately tilt the comparison against the network:
+the classical methods are given the \emph{true} PSF of every image, while the U-Net sees
+only the degraded image.
+
+Our contributions are:
+\begin{itemize}\setlength\itemsep{1pt}
+  \item A reproducible benchmark of 1,000 galaxy images with the true PSF recorded for every
+        image, plus two stress-test sets: stronger blur and noise, and an unseen Moffat
+        PSF~\cite{moffat1969} that is closer to real telescopes.
+  \item From-scratch implementations of Wiener and Richardson--Lucy deconvolution, tuned
+        on validation data, and an \emph{error budget} that splits each image's error into
+        a blur part and a noise part. Together they show that at realistic noise levels the
+        problem is \emph{noise-limited}: noise costs more PSNR than blur, more RL
+        iterations make results worse, and Wiener does best when it smooths more than the
+        true PSF calls for.
+  \item A U-Net trained without PSF knowledge, with a learning-rate/width sensitivity study
+        and an ablation of its design choices.
+  \item A failure analysis covering harder degradations, an unseen PSF shape, a wrong PSF
+        given to the classical methods, and the loss of small point sources.
+\end{itemize}

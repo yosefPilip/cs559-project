@@ -1,0 +1,42 @@
+% OWNER: Yosef
+\subsection{Classical deconvolution}
+\label{sec:classical}
+
+Both methods are implemented from scratch in NumPy/SciPy. They receive the true PSF of
+each image, which is their best case. Each colour channel is processed independently, and
+the image is mirror-padded by one PSF width before processing and cropped afterwards. This
+suppresses the ringing that the FFT's implicit wrap-around would otherwise cause at the
+borders.
+
+\paragraph{Wiener filter.}
+Convolution becomes multiplication in the Fourier domain, $Y = H\cdot X + N$, where $H$
+(the optical transfer function) is the Fourier transform of the PSF. Plain inversion
+$X = Y/H$ explodes wherever $|H|\approx 0$, which is exactly the fine detail the blur
+removed, so the noise is divided by tiny numbers. The Wiener filter~\cite{wiener1949}
+regularises the inversion with a constant $K$:
+\begin{equation}
+  \hat X \;=\; \frac{H^{*}}{|H|^2 + K}\, Y .
+  \label{eq:wiener}
+\end{equation}
+Where the blur preserved a frequency ($|H|^2 \gg K$) the filter inverts it. Where it
+destroyed it ($|H|^2 \ll K$) the filter attenuates it instead of amplifying noise. $K$
+plays the role of a noise-to-signal ratio: small $K$ gives sharper but noisier images,
+large $K$ smoother but blurrier ones.
+
+\paragraph{Richardson--Lucy.}
+RL~\cite{richardson1972,lucy1974} is the maximum-likelihood estimator under Poisson noise,
+computed by the multiplicative fixed-point iteration
+\begin{equation}
+  \hat x^{(t+1)} \;=\; \hat x^{(t)} \cdot \left( h^{\top} * \frac{y}{h * \hat x^{(t)} + \epsilon} \right),
+  \label{eq:rl}
+\end{equation}
+where $h^{\top}$ is the PSF flipped in both axes and $\hat x^{(0)} = y$. Each iteration
+blurs the current estimate, compares it with the observation, and back-projects the
+ratio. The update keeps the estimate non-negative and preserves total flux. RL has no
+explicit regulariser. It \emph{semi-converges}: early iterations sharpen, and later ones
+fit the noise. The iteration count $T$ is therefore the regularisation hyperparameter.
+
+\paragraph{Tuning.}
+We choose $K$ from 13 log-spaced values in $[10^{-4},1]$ and $T \in \{1,\dots,100\}$ by
+mean PSNR on the validation set. One RL run per image records the score after every
+iteration. The chosen values are then applied once to each test set.

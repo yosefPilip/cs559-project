@@ -1,0 +1,11 @@
+# LaTeX build files (compile locally or on Overleaf)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+build.log
+main.pdf

@@ -1,0 +1,20 @@
+% OWNER: Justin. Factual draft from the code; edit or replace it freely.
+\subsection{Setup and metrics}
+\label{sec:setup}
+
+\teammate{Justin}{Draft from the code. Edit in your own words, then delete this box.}
+
+We report peak signal-to-noise ratio (PSNR, in dB) and structural similarity
+(SSIM)~\cite{wang2004ssim}, computed on RGB images in $[0,1]$ with scikit-image and averaged
+over each test set. PSNR measures pixel error. SSIM compares local mean, contrast and
+structure, so it rewards recovered edges and texture even when overall brightness is
+slightly off. Every hyperparameter (Wiener $K$, RL iterations, U-Net learning rate and
+width, early-stopping epoch) is chosen on the \emph{validation} set. Each test set is
+evaluated once with the chosen settings. As a floor we report the \emph{identity}
+baseline, which simply returns the degraded input. A method that scores below identity has
+made the image worse.
+
+All code is in one repository with separate data, train, evaluate and figure scripts. A
+shared file layout means every method writes its outputs and metrics in the same format.
+The classical experiments run on a laptop CPU in about three minutes.
+\teammate{Seth}{Add the U-Net training hardware and wall-clock time here.}

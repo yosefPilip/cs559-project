@@ -1,0 +1,33 @@
+% OWNER: Yosef
+\section{Conclusion and future work}
+\label{sec:conclusion}
+
+We compared classical deconvolution with a learned U-Net on a controlled benchmark of real
+galaxy images in which the true PSF of every image is known. The main lesson came from the
+classical side: at realistic noise levels, galaxy deconvolution is \emph{noise-limited}.
+Our error budget shows that noise costs more image quality than blur at every degradation
+level. That explains why RL is best after a single iteration, why Wiener needs heavy
+regularisation, and why Wiener scores better with a PSF that is too wide. The classical
+methods have exact knowledge of the blur but only a crude, global model of the noise, and
+that limits how much they can help.
+\teammate{Yosef}{Add 2--3 sentences on the U-Net once its numbers are in: how much it gains over Wiener, whether the gain holds on the strong/severe/Moffat sets, and the main ablation finding.}
+
+\paragraph{Limitations.} Our ``sharp'' targets are DECaLS images, which are already
+seeing-limited and noisy, so we measure restoration to the survey image rather than to the
+true sky, and no method can reach a high PSNR. The degradations are synthetic and spatially
+uniform. Real PSFs vary across the field and over time. We train and test on
+$128{\times}128$ crops of 1,000 galaxies, which is small for a 7.8M-parameter network.
+Finally, PSNR and SSIM do not measure what astronomers need, such as accurate fluxes, shapes
+and the absence of invented structure.
+
+\paragraph{Future work.}
+(1)~\emph{Combine the two approaches.} Unrolled networks such as Deep Wiener
+Deconvolution~\cite{dong2020deepwiener} put the known PSF into a learned pipeline. Our
+results suggest the learned part should focus on the noise.
+(2)~\emph{PSF-aware or blind training.} Feed the PSF to the U-Net as an extra input, or train
+on many PSF shapes (including Moffat) so that it generalises across telescopes.
+(3)~\emph{Cleaner targets.} Use space-based images (HST, JWST, Euclid) or simulated galaxies
+as ground truth, following~\cite{sureau2020}.
+(4)~\emph{Science metrics and uncertainty.} Evaluate photometry and morphology preservation,
+and flag pixels where the network may be hallucinating, which is the main barrier to
+scientific use~\cite{schawinski2017}.
