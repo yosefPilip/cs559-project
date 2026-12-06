@@ -1,0 +1,24 @@
+% OWNER: Yosef
+\section{Task Description}
+\label{sec:task}
+
+Let $x \in [0,1]^{H\times W\times 3}$ be a sharp galaxy image and $h$ a PSF. We model the
+observation as
+\begin{equation}
+  y \;=\; \tfrac{1}{e}\,\mathrm{Poisson}\!\big(e\,(h * x)\big) \;+\; n, \qquad n \sim \mathcal{N}(0,\sigma_r^2),
+  \label{eq:forward}
+\end{equation}
+applied per colour channel. Here $*$ is 2D convolution, $e$ is an exposure scale (larger $e$
+means more photons and less shot noise), and $\sigma_r$ is the read-noise level.
+
+\textbf{Input:} a degraded $128{\times}128$ RGB image $y$.
+\textbf{Output:} an estimate $\hat x$ of the sharp image.
+\textbf{Task type:} low-level vision, namely supervised image restoration (joint
+deconvolution and denoising). We have exact $(y,x)$ pairs because we generate $y$ from $x$.
+
+\textbf{Objectives.} We ask four questions:
+(1)~\emph{accuracy}: which method gives the highest PSNR/SSIM on held-out galaxies;
+(2)~\emph{robustness}: how each method degrades under stronger blur and noise;
+(3)~\emph{failure modes}: what happens with a PSF shape the network never saw, or a wrong
+PSF given to the classical methods;
+(4)~\emph{ablation}: which U-Net design choices matter.

@@ -1,19 +1,5 @@
-\section{Method}
+\section{Methods}
 \label{sec:method}
 
-\subsection{Problem formulation}
-% OWNER: Yosef
-Let $x \in [0,1]^{H\times W\times 3}$ be a sharp galaxy image and $h$ a PSF. We model the
-observation as
-\begin{equation}
-  y \;=\; \tfrac{1}{e}\,\mathrm{Poisson}\!\big(e\,(h * x)\big) \;+\; n, \qquad n \sim \mathcal{N}(0,\sigma_r^2),
-  \label{eq:forward}
-\end{equation}
-applied per colour channel. Here $*$ is 2D convolution, $e$ is an exposure scale (larger
-$e$ means more photons and less shot noise), and $\sigma_r$ is the read-noise level. The
-task is to estimate $x$ from $y$. Restoration is supervised: we have exact $(y, x)$ pairs,
-because we generate $y$ from $x$ ourselves.
-
-\input{sections/method_data}
-\input{sections/method_classical}
-\input{sections/method_unet}
+\input{sections/method_classical}  % Yosef
+\input{sections/method_unet}       % Seth
