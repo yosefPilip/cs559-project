@@ -1,49 +1,44 @@
-\documentclass[10pt,twocolumn,letterpaper]{article}
-\usepackage[margin=0.75in,columnsep=0.3in]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
+% IEEE conference format, 12pt, two columns, single spacing (course requirement: max 8 pages).
+\documentclass[conference,12pt]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{multirow}
 \usepackage{xcolor}
-\usepackage{caption}
-\usepackage{subcaption}
-\usepackage[numbers,sort&compress]{natbib}
-\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 \usepackage{url}
+\usepackage[hidelinks]{hyperref}
 
 \graphicspath{{figures/}}
-\captionsetup{font=small,labelfont=bf}
-
 \newcommand{\etal}{\textit{et al.}}
 
 % Marks text a teammate still has to write or replace. Delete every \teammate{} before submitting.
-\newcommand{\teammate}[2]{\par\noindent\colorbox{orange!15}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textbf{[#1]} #2}}\par}
+\newcommand{\teammate}[2]{\par\leavevmode\par\noindent\colorbox{orange!15}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textbf{[#1]} #2}}\par}
 % A number that is not in yet (U-Net results). Replace every \tbd before submitting.
 \newcommand{\tbd}{\textcolor{orange!90!black}{\textbf{??}}}
 
-\title{\Large\bfseries Deconvolving Astronomical Images:\\ Classical Deconvolution vs.\ Deep Learning\\ for Galaxy Image Restoration}
-\author{Yosef Pilip \quad Seth Blanchard \quad Justin Ogden\\[2pt]
-\normalsize CS 559 Visual Perception and Learning --- Team Astronomical Deconvolution}
-\date{}
-
 \begin{document}
+
+\title{Deconvolving Astronomical Images: Classical Deconvolution vs.\ Deep Learning for Galaxy Image Restoration}
+
+\author{\IEEEauthorblockN{Yosef Pilip, Seth Blanchard, Justin Ogden}
+\IEEEauthorblockA{CS 559 Visual Perception and Learning --- Team Astronomical Deconvolution}}
+
 \maketitle
 
-% =====================================================================
 \begin{abstract}
 \input{sections/abstract}
 \end{abstract}
 
-\input{sections/introduction}
+\input{sections/introduction}    % I.   Introduction (+ related work)
 \input{sections/related_work}
-\input{sections/method}
-\input{sections/experiments}
-\input{sections/conclusion}
+\input{sections/task}            % II.  Task Description
+\input{sections/method}          % III. Methods
+\input{sections/challenges}      % IV.  Major Challenges and Solutions
+\input{sections/experiments}     % V.   Experiments: dataset, metrics, results, success/failure
+\input{sections/conclusion}      % VI.  Conclusion
 
-\small
-\bibliographystyle{abbrvnat}
+\bibliographystyle{IEEEtran}
 \bibliography{references}
 
 \end{document}

@@ -1,0 +1,36 @@
+% OWNER: Yosef (Seth and Justin: add your own challenges where marked)
+\section{Major Challenges and Solutions}
+\label{sec:challenges}
+
+\textbf{No ground truth for the real sky.} No telescope records a sharp and a blurred
+image of the same galaxy. \emph{Solution:} we create supervised pairs by degrading survey
+images with Eq.~\eqref{eq:forward}, and we record the exact PSF and noise settings of every
+image in a manifest. This gives exact targets and lets the classical methods use the true
+kernel.
+
+\textbf{Deconvolution amplifies noise.} Inverting the blur boosts exactly the fine
+frequencies where noise lives. \emph{Solution:} regularise. Wiener uses the constant $K$,
+and RL is stopped early. Both are tuned on validation data only. Mirror padding removes the
+ringing that the FFT's wrap-around causes at image borders.
+
+\textbf{Understanding \emph{why} the classical methods fail.} Even tuned and given the true
+PSF, Wiener and RL barely beat the degraded input. \emph{Solution:} an error budget
+(Sec.~\ref{sec:main}) that separates the cost of blur from the cost of noise. It shows the
+problem is noise-limited, which motivates a learned model that denoises and deblurs
+together.
+
+\textbf{A fair and honest comparison.} \emph{Solution:} the classical methods receive the
+true PSF (their best case), while the U-Net does not. Every method is scored against an
+identity baseline. The test sets are used exactly once, and two stress-test sets plus a
+PSF-mismatch sweep measure robustness rather than a single number.
+
+\textbf{Small dataset, limited compute.} We have 700 training images, and the classical
+study ran on a laptop CPU. \emph{Solution:} $128{\times}128$ crops, flip and rotation
+augmentation (8$\times$ more views), residual learning, and checkpoint selection on
+validation loss to avoid overfitting.
+\teammate{Seth}{Add the U-Net compute you used and any training problems you hit (instability, overfitting) and how you fixed them.}
+
+\textbf{Three people working in parallel.} \emph{Solution:} one repository with a fixed file
+layout for data, outputs and metrics, so every method is scored by the same evaluation
+code, plus automated tests that run on every pull request.
+\teammate{Justin}{Add data challenges you hit (e.g.\ dataset size, file formats, reproducing the exact degradations).}

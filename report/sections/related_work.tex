@@ -1,36 +1,20 @@
-% OWNER: Yosef (assembles; each teammate checks the paragraph about their part)
-\section{Related Work}
+% OWNER: Yosef
+\subsection{Related work}
 \label{sec:related}
 
-\paragraph{Classical deconvolution.}
-The Wiener filter~\cite{wiener1949} is the minimum mean-squared-error \emph{linear}
-estimator for a known blur and stationary signal and noise statistics. In practice the
-noise-to-signal power ratio is replaced by a single constant. Richardson~\cite{richardson1972}
-and Lucy~\cite{lucy1974} independently derived an iterative multiplicative update that
-maximises the likelihood under Poisson noise. It preserves non-negativity and total flux,
-which is why it remains the standard tool in astronomy. Its well-known weakness is
-\emph{semi-convergence}: early iterations sharpen the image, later ones amplify noise, so
-the iteration count acts as the regulariser. Starck \etal~\cite{starck2002} review these
-methods and their regularised and multiscale extensions for astronomical images.
-
-\paragraph{Deep image restoration.}
-U-Net~\cite{ronneberger2015} introduced an encoder-decoder with skip connections. The
-encoder aggregates context at low resolution, and the skips restore pixel-accurate
-detail, which made it the default backbone for image-to-image tasks. DnCNN~\cite{zhang2017dncnn}
-showed that \emph{residual learning}, predicting the correction instead of the clean image,
-greatly eases training for denoising and restoration. We combine both ideas and train
-with Adam~\cite{kingma2015adam}.
-
-\paragraph{Learning-based restoration in astronomy.}
-Schawinski \etal~\cite{schawinski2017} trained a GAN to recover galaxy features beyond the
-deconvolution limit, and also cautioned that generative models can hallucinate structure.
-Sureau \etal~\cite{sureau2020} combined deep networks with a space-variant PSF model for
-galaxy surveys. Among commercial tools, BlurXTerminator~\cite{blurxterminator} applies a
-learned deconvolution network to amateur astrophotography. Our work is a small, open,
-controlled comparison in this space. It asks when the learned approach is worth it and
-measures how each approach fails, rather than proposing a new architecture.
-
-\paragraph{Data.}
-Galaxy10 DECaLS~\cite{galaxy10decals} contains 17,736 colour galaxy images from the DESI
-Legacy Imaging Surveys~\cite{dey2019}, with morphology labels from Galaxy Zoo
-DECaLS~\cite{walmsley2022}. We use the images only, not the labels.
+\emph{Classical deconvolution.} The Wiener filter~\cite{wiener1949} is the optimal
+\emph{linear} estimator for a known blur. In practice its noise-to-signal ratio is a single
+constant. Richardson--Lucy~\cite{richardson1972,lucy1974} maximises the Poisson likelihood
+with a multiplicative update that keeps the image non-negative and preserves flux, and it
+remains standard in astronomy. Its weakness is semi-convergence: later iterations amplify
+noise~\cite{starck2002}.
+\emph{Deep restoration.} U-Net~\cite{ronneberger2015} pairs a context-gathering encoder with
+a decoder, and skip connections restore pixel detail. DnCNN~\cite{zhang2017dncnn} showed that
+predicting a residual correction eases training. We use both ideas.
+\emph{Astronomy.} Schawinski \etal~\cite{schawinski2017} recovered galaxy features with a GAN
+but warned of hallucination. Sureau \etal~\cite{sureau2020} combined networks with
+space-variant PSF models. BlurXTerminator~\cite{blurxterminator} brings learned
+deconvolution to amateur astrophotography. Our data come from Galaxy10
+DECaLS~\cite{galaxy10decals,dey2019,walmsley2022}. Rather than proposing an architecture, we
+run a controlled, open comparison of \emph{when} learning is worth it and \emph{how} each
+approach fails.
