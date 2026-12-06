@@ -1,0 +1,39 @@
+% OWNER: Yosef
+\subsection{Classical hyperparameter sensitivity}
+\label{sec:classical-sens}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{classical_sweeps}
+\caption{Classical sensitivity on the validation set (dashed line: degraded input, 23.42\,dB).
+(a)~Wiener PSNR against the regulariser $K$: a single sharp peak at $K{=}0.1$.
+(b)~RL PSNR against iteration count: it falls from the first iteration on.
+(c)~Deconvolving with a PSF scaled by the given factor. Wiener keeps improving as the
+assumed PSF gets \emph{wider} than the truth.}
+\label{fig:classical-sweeps}
+\end{figure*}
+
+\paragraph{Wiener $K$.} Figure~\ref{fig:classical-sweeps}a shows the classic
+bias--variance trade-off. Below the optimum ($K{<}0.1$) the filter divides noise by small
+$|H|^2$ values, and PSNR collapses to 7\,dB at $K{=}10^{-4}$. Above it, the filter
+over-smooths. The peak is narrow: a factor of two in either direction costs about 1\,dB,
+so $K$ must be tuned. SSIM peaks one step later, at $K{\approx}0.2$, because it rewards the
+extra noise removal more than PSNR does.
+
+\paragraph{RL iterations.} RL never improves on its first iteration
+(Fig.~\ref{fig:classical-sweeps}b). PSNR drops steadily from 23.1\,dB after one iteration to
+15.9\,dB after 100. Textbook RL \emph{semi-converges}: it first sharpens and only later fits
+noise. Here the second phase starts immediately, because each multiplicative update
+sharpens noise and signal alike, and noise dominates the error (Table~\ref{tab:budget}).
+Unlike Wiener, RL has no term that suppresses noise, so its best setting is to do almost
+nothing.
+
+\paragraph{PSF mismatch.} Real PSFs are only known approximately, so we deconvolved the
+validation set with Gaussians from $0.5\times$ to $1.5\times$ the true width
+(Fig.~\ref{fig:classical-sweeps}c). Underestimating the PSF hurts both methods. The
+surprise is that \emph{overestimating} it helps: Wiener with a $1.5\times$ PSF reaches
+24.98\,dB, 1\,dB above Wiener with the true PSF. A wider assumed PSF makes the filter
+suppress more high frequencies, so it acts as a stronger denoiser. That is the right thing
+to do in a noise-limited regime. ``Use the correct physics'' is therefore \emph{not} the
+same as ``get the best score''. The classical pipeline's real weakness is that its noise
+model is a single global constant.

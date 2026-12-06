@@ -1,0 +1,21 @@
+% OWNER: Seth. The text below is a factual draft from the code; edit or replace it freely.
+\subsection{U-Net}
+\label{sec:unet}
+
+\teammate{Seth}{Draft written from \texttt{src/deep/unet.py} and \texttt{train.py}. Fix anything that differs from what you actually ran (especially the final 2,000-epoch model), then delete this box.}
+
+Our network is a U-Net~\cite{ronneberger2015} with four resolution levels. Each encoder
+level applies two $3{\times}3$ convolution--BatchNorm--ReLU blocks and then a $2{\times}2$
+max-pool. Channel width starts at $32$ and doubles at each level, up to a 512-channel
+bottleneck. The decoder upsamples with $2{\times}2$ transposed convolutions,
+concatenates the matching encoder features (skip connections), and applies two more
+convolution blocks. A $1{\times}1$ convolution maps back to three channels. Following
+DnCNN~\cite{zhang2017dncnn}, the network is \emph{residual}: it predicts a correction that
+is added to its input, $\hat x = y + f_\theta(y)$. The model has 7.8M parameters and is
+\emph{not} given the PSF.
+
+We train with the L1 loss, Adam~\cite{kingma2015adam} (learning rate $10^{-3}$ with cosine
+decay), batch size 16, and random flips and $90^{\circ}$ rotations (galaxies have no
+preferred orientation). We keep the checkpoint with the lowest validation loss. Skip
+connections, residual output, loss type, augmentation, width and depth are all switchable
+flags, so each ablation differs from the base model in exactly one setting.

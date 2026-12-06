@@ -1,0 +1,32 @@
+% OWNER: Seth
+\subsection{U-Net training and sensitivity}
+\label{sec:unet-exp}
+
+\teammate{Seth}{Write this subsection (about half a column) and add:
+(1)~a loss-curve figure: train and val loss per epoch for the final model
+(\texttt{python -m src.eval.make\_figures loss -{}-log results/logs/<run>.csv}, then copy the PNG into \texttt{report/figures/});
+(2)~a small table or plot of your learning-rate and width sweep (val PSNR for each setting);
+(3)~one or two sentences on what you learned: which setting mattered most, and whether the 2,000-epoch run overfit.}
+
+\subsection{Ablation}
+\label{sec:ablation}
+
+\teammate{Seth}{Fill Table~\ref{tab:ablation}. Each row changes \emph{one} thing from the base model, evaluated on \texttt{val} or \texttt{test} (say which). Then add 2--3 sentences: which component mattered most, and why you think so.}
+
+\begin{table}[t]
+\centering
+\caption{U-Net ablation. Each row changes one component of the base model.}
+\label{tab:ablation}
+\small
+\begin{tabular}{lcc}
+\toprule
+Variant & PSNR & SSIM \\
+\midrule
+Base U-Net (skips, residual, L1, aug.) & \tbd & \tbd \\
+-- no skip connections                 & \tbd & \tbd \\
+-- no residual output                  & \tbd & \tbd \\
+-- L2 loss instead of L1               & \tbd & \tbd \\
+-- no augmentation                     & \tbd & \tbd \\
+\bottomrule
+\end{tabular}
+\end{table}

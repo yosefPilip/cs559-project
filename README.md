@@ -42,15 +42,18 @@ python -m pip install -r requirements.txt
 python -m pytest            # shared code passes; unfinished parts show as "skipped"
 ```
 
-**Data:** unzip the shared `cs559-processed-100.zip` so that `data/processed/manifest.json`
-exists. Then, once, add the blur parameters the first data version didn't save (this checks
-every image byte for byte):
+**Data:** unzip the shared `cs559-processed-1000-with-tests.zip` into the repo root so that
+`data/processed/manifest.json` exists (1,000 galaxies: train 700 / val 150 / test 150, plus
+`test_levels` 300 and `test_ood` 150). To rebuild it from the raw Galaxy10 DECaLS file
+([Zenodo](https://zenodo.org/records/10845026), `Galaxy10_DECals.h5`, 2.7 GB):
 
 ```bash
-python -m src.data.backfill_manifest --data-dir data/processed
+python -m src.data.convert_galaxy10 --h5 Galaxy10_DECals.h5 --count 1000 --seed 559
+python -m src.data.prepare_data --max-images 1000 --seed 559
+python -m src.data.make_extra_tests --seed 559
 ```
 
-To regenerate from the raw Galaxy10 file instead, see [docs/DATA.md](docs/DATA.md).
+More detail in [docs/DATA.md](docs/DATA.md).
 No data yet? `python -m src.data.prepare_data --demo --output-dir data/processed_demo`
 makes a synthetic star-field set for testing, and every script accepts `--data-dir`.
 
@@ -78,6 +81,42 @@ python -m src.eval.make_figures grid --split test
 python -m src.eval.make_figures loss --log results/logs/unet_base.csv
 python -m src.eval.make_figures sweep --csv results/sweeps/wiener_k.csv --x k --logx
 ```
+
+## Reproduce every number in the report
+
+Run from the repo root after the data step above. The classical part takes about 3 minutes on a laptop CPU.
+
+```bash
+# 1. Floor: score the degraded input itself
+for s in val test test_levels test_ood; do python -m src.eval.evaluate --method identity --split $s; done
+
+# 2. Classical: tune on val, then run once on every test set
+python -m src.classical.sweep_classical wiener-k
+python -m src.classical.sweep_classical rl-iterations --max-iter 100
+python -m src.classical.sweep_classical psf-mismatch          # uses the best K / iterations found above
+for s in test test_levels test_ood; do
+  python -m src.classical.run_classical --method wiener --k 0.1 --split $s
+  python -m src.classical.run_classical --method rl --iterations 1 --split $s
+  python -m src.eval.evaluate --method wiener --split $s
+  python -m src.eval.evaluate --method rl --split $s
+done
+
+# 3. U-Net: train, predict, score
+python -m src.deep.train --run-name unet_final            # see src/deep/train.py --help for the settings
+for s in test test_levels test_ood; do
+  python -m src.deep.predict --checkpoint checkpoints/unet_final.pt --split $s --name unet
+  python -m src.eval.evaluate --method unet --split $s
+done
+
+# 4. Tables and figures (report/figures/ holds copies of results/figures/)
+python -m src.eval.make_figures table                     # Table 1   <- results/metrics_summary.csv
+python -m src.eval.error_budget                           # Table 2   <- results/sweeps/error_budget.csv
+python -m src.classical.plot_classical                    # Figure 1  (classical sensitivity)
+python -m src.eval.make_figures grid --split test -n 4 --methods wiener rl unet
+python -m src.eval.make_figures loss --log results/logs/unet_final.csv
+```
+
+Build the PDF: `cd report && latexmk -pdf main.tex` (see [report/README.md](report/README.md)).
 
 ## Repo layout
 
