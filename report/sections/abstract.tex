@@ -1,4 +1,4 @@
-% OWNER: Yosef. Keep between 150 and 300 words.
+% OWNER: Yosef. Keep between 100 and 300 words.
 Ground-based telescope images of galaxies are blurred by the point spread function (PSF)
 and corrupted by photon and detector noise, hiding the structure astronomers study.
 We compare two ways to undo this on real galaxy images: classical deconvolution with
@@ -11,12 +11,10 @@ every image, while the U-Net receives only the degraded image. Tuned on validati
 Wiener improves the test set by just 0.6\,dB PSNR over the degraded input, and RL is best
 after a single iteration, where it is slightly \emph{worse} than the input. An error-budget
 analysis explains why: at realistic noise levels, noise costs more image quality than blur
-does, so deconvolution mostly amplifies noise. Consistent with this, Wiener scores
-\emph{higher} when given a PSF wider than the true one, because it then acts as a stronger
-denoiser. The U-Net, which learns to denoise and deblur jointly, reaches \tbd\,dB / \tbd{}
-SSIM on the test set versus 23.98\,dB / 0.502 for Wiener, and \tbd\,dB on the unseen
-Moffat PSF. We report its learning-rate and width sensitivity, an ablation of skip
-connections, residual learning, loss and augmentation, and failure cases where each method
-loses or invents small sources. Our results suggest that for faint, noisy galaxy images
-the main difficulty is noise rather than blur, and that this is where a learned prior
-earns its keep.
+does, so deconvolution mostly amplifies noise. The U-Net, which learns to denoise and
+deblur jointly, reaches 27.35\,dB / 0.600 SSIM on the test set versus 23.98\,dB / 0.502 for
+Wiener, beats Wiener on every test galaxy, and leads by 1.4\,dB on the unseen Moffat PSF.
+It falls behind only under degradations far stronger than any it was trained on. An
+ablation shows skip connections are essential, and residual learning, augmentation and
+the L1 loss each help slightly. For faint, noisy galaxy images the main difficulty is noise
+rather than blur, and this is where a learned prior earns its keep.

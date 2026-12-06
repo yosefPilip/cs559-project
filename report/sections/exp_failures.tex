@@ -2,23 +2,23 @@
 \subsection{Success and failure cases}
 \label{sec:failures}
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\linewidth]{grid_test}
+\includegraphics[width=0.82\textwidth]{grid_test}
 \caption{Test examples with per-image PSNR. Wiener removes the noise but leaves the galaxy
-soft. RL (one iteration) is almost the same as the input. Note that the DECaLS ``sharp''
-targets carry their own noise.}
+soft. RL (one iteration) is almost the same as the input. The U-Net removes the noise
+\emph{and} restores structure such as the spiral arms (row 3). Note that the DECaLS
+``sharp'' targets carry their own noise, which no method can predict.}
 \label{fig:grid}
-\end{figure}
-
-\teammate{Yosef}{Swap Fig.~\ref{fig:grid} for the version with a U-Net column once the U-Net outputs exist:
-\texttt{python -m src.eval.make\_figures grid -{}-split test -n 4 -{}-methods wiener rl unet}.}
+\end{figure*}
 
 Figure~\ref{fig:grid} shows typical test images. The classical failure modes are visible:
 Wiener trades noise for blur, and the spiral arms in row~3 do not come back. RL leaves the
-noise in place.
+noise in place. The U-Net recovers the arms and separates the merging pair in row~2.
 
-\teammate{Justin}{Add the worst-case / failure figure and 1--2 paragraphs. Classical outputs:
-\texttt{python -m src.classical.run\_classical -{}-method wiener -{}-split test -{}-k 0.1} and
-\texttt{-{}-method rl -{}-iterations 1} (also for \texttt{test\_levels}, \texttt{test\_ood}); the per-image metric CSVs are already in \texttt{results/metrics/}.
-For each failure give a \emph{hypothesis}. Ideas: small point sources that the U-Net erases or invents, Moffat wings, severe-level hallucination, Wiener's soft spiral arms.}
+\teammate{Justin}{Add the worst-case / failure figure and 1--2 paragraphs. All outputs (Wiener, RL, U-Net on test, test\_levels, test\_ood) are in \texttt{cs559-method-outputs.zip} from Yosef; the per-image metrics are in \texttt{results/metrics/}.
+For each failure give a \emph{hypothesis}. Findings so far:
+(1)~on \emph{severe}, the U-Net is slightly worse than Wiener (23.56 vs 23.65\,dB): degradation far outside training;
+(2)~U-Net output is smoother than the target: it removes the target's own noise and may over-smooth faint detail;
+(3)~small point sources: check whether the U-Net erases or invents any;
+(4)~Wiener's soft spiral arms.}
