@@ -18,14 +18,13 @@ Method & PSNR & SSIM & PSNR & SSIM & PSNR & SSIM & PSNR & SSIM \\
 \midrule
 Identity (degraded input)  & 23.36 & 0.399 & 20.47 & 0.189 & 18.60 & 0.125 & 20.48 & 0.197 \\
 Richardson--Lucy ($T{=}1$) & 23.09 & 0.401 & 20.45 & 0.194 & 18.61 & 0.129 & 20.44 & 0.201 \\
-Wiener ($K{=}0.1$)         & \textbf{23.98} & \textbf{0.502} & \textbf{23.97} & \textbf{0.407} & \textbf{23.65} & \textbf{0.382} & \textbf{23.66} & \textbf{0.392} \\
-U-Net (ours)               & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\
+Wiener ($K{=}0.1$)         & 23.98 & 0.502 & 23.97 & 0.407 & \textbf{23.65} & \textbf{0.382} & 23.66 & 0.392 \\
+U-Net (ours)               & \textbf{27.35} & \textbf{0.600} & \textbf{25.05} & \textbf{0.412} & 23.56 & 0.339 & \textbf{25.04} & \textbf{0.421} \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
 Table~\ref{tab:main} is the headline result.
-\teammate{Seth}{Run \texttt{predict.py} + \texttt{evaluate} with the best checkpoint on \texttt{test}, \texttt{test\_levels}, \texttt{test\_ood}, fill the U-Net row and the U-Net column of Table~\ref{tab:budget}, and move the bold marks if needed. Yosef will then write the U-Net comparison sentences here.}
 
 \paragraph{Classical methods barely beat doing nothing.}
 Even with the exact PSF, the best classical method, Wiener, gains only $0.6$\,dB PSNR over
@@ -35,18 +34,31 @@ removes most of the pixel noise, which SSIM penalises heavily. On the harder set
 gains $3$--$5$\,dB. Its output scores about 24\,dB no matter how degraded the input was, so
 it behaves more like a strong smoother whose result depends little on the input quality.
 
+\paragraph{The U-Net wins wherever it is in range.}
+Without any knowledge of the PSF, the U-Net reaches 27.35\,dB / 0.600 SSIM on the test set:
+$+4.0$\,dB over the input and $+3.4$\,dB over Wiener. It beats Wiener on \emph{every one} of
+the 150 test galaxies, and it visibly restores structure such as spiral arms
+(Fig.~\ref{fig:grid}). It also generalises to the unseen Moffat PSF ($+1.4$\,dB over Wiener,
+which was given the true Moffat kernel; better on 149 of 150 images) and to the strong level
+($+1.1$\,dB). Only at the \emph{severe} level, with twice the blur width and about three
+times the noise of anything in training, does it fall slightly behind Wiener
+($-0.1$\,dB, $-0.04$ SSIM). Wiener's explicit PSF and global regulariser do not depend on
+the training distribution (Sec.~\ref{sec:failures}).
+
 \paragraph{Where the error comes from.}
-To understand why, we split each image's error into a blur part and a noise part
+To understand these results, we split each image's error into a blur part and a noise part
 (Table~\ref{tab:budget}). Because we know the PSF $h$, we can compute the blurred but
 noiseless image $h*x$. Then $\text{PSNR}(x, h{*}x)$ is the score the input would get if it
-were only blurred, and $\text{PSNR}(h{*}x, y)$ is the cost of the noise alone. At every
-level, including the mildest, \emph{noise costs more than blur}: removing all noise
-would lift the test input from about 23\,dB to 27--31\,dB, while removing all blur would
-leave it at about 25\,dB. This \emph{noise-limited} regime explains the classical results.
-Deconvolution amplifies high frequencies, and on this data the high frequencies are mostly
-noise. The column-wise trend shows the same thing. With a single $K$ tuned on the mixed
-validation set, Wiener \emph{hurts} the mildest blur ($\sigma{=}0.8$, $-1.0$\,dB), because
-it smooths away detail that was never lost, and it helps most where blur is strongest.
+were only blurred, and $\text{PSNR}(h{*}x, y)$ is the cost of the noise alone, which is
+also the score of a \emph{perfect} deblurrer that leaves the noise in place. At every level,
+including the mildest, \emph{noise costs more than blur}: removing all noise would lift the
+test input from about 23\,dB to 27--31\,dB, while removing all blur would leave it at about
+25\,dB. This \emph{noise-limited} regime explains the classical results. Deconvolution
+amplifies high frequencies, and on this data the high frequencies are mostly noise. With a
+single $K$ tuned on the mixed validation set, Wiener even \emph{hurts} the mildest blur
+($\sigma{=}0.8$, $-1.0$\,dB). The U-Net beats the noise-only column at every level: it
+does better than a perfect deblurrer could, so most of its gain comes from learned
+\emph{denoising}. That is exactly the part the classical methods lack.
 
 \begin{table}[t]
 \centering
@@ -54,18 +66,18 @@ it smooths away detail that was never lost, and it helps most where blur is stro
 the input with all noise removed. \emph{Noise only}: the cost of the noise on top of the
 blur. \emph{Input}: both together (identity). Produced by \texttt{src/eval/error\_budget.py}.}
 \label{tab:budget}
-\small
-\setlength{\tabcolsep}{4pt}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{lccc|cc}
 \toprule
-Degradation & Blur only & Noise only & Input & Wiener & U-Net \\
+Level & Blur only & Noise only & Input & Wiener & U-Net \\
 \midrule
-$\sigma{=}0.8$          & 30.87 & 25.28 & 24.08 & 23.07 & \tbd \\
-$\sigma{=}1.2$          & 28.39 & 24.93 & 23.09 & 23.97 & \tbd \\
-$\sigma{=}1.8$          & 27.17 & 25.38 & 23.02 & 24.79 & \tbd \\
-Strong, $\sigma{=}2.4$  & 26.47 & 21.91 & 20.47 & 23.97 & \tbd \\
-Severe, $\sigma{=}3.0$  & 26.07 & 19.58 & 18.60 & 23.65 & \tbd \\
-Moffat (OOD)            & 26.53 & 21.90 & 20.48 & 23.66 & \tbd \\
+$\sigma{=}0.8$          & 30.87 & 25.28 & 24.08 & 23.07 & \textbf{28.38} \\
+$\sigma{=}1.2$          & 28.39 & 24.93 & 23.09 & 23.97 & \textbf{27.18} \\
+$\sigma{=}1.8$          & 27.17 & 25.38 & 23.02 & 24.79 & \textbf{26.65} \\
+Strong $\sigma{=}2.4$  & 26.47 & 21.91 & 20.47 & 23.97 & \textbf{25.05} \\
+Severe $\sigma{=}3.0$  & 26.07 & 19.58 & 18.60 & \textbf{23.65} & 23.56 \\
+Moffat (OOD)            & 26.53 & 21.90 & 20.48 & 23.66 & \textbf{25.04} \\
 \bottomrule
 \end{tabular}
 \end{table}

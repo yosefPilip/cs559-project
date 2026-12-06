@@ -1,32 +1,82 @@
-% OWNER: Seth
+% OWNER: Seth. Drafted by Yosef from Seth's logs and notes (docs/UNET_EXPERIMENTS.md).
 \subsubsection{U-Net training and sensitivity}
 \label{sec:unet-exp}
 
-\teammate{Seth}{Write this subsection (about half a column) and add:
-(1)~a loss-curve figure: train and val loss per epoch for the final model
-(\texttt{python -m src.eval.make\_figures loss -{}-log results/logs/<run>.csv}, then copy the PNG into \texttt{report/figures/});
-(2)~a small table or plot of your learning-rate and width sweep (val PSNR for each setting);
-(3)~one or two sentences on what you learned: which setting mattered most, and whether the 2,000-epoch run overfit.}
+\teammate{Seth}{Drafted from your logs and notes. Check the numbers and wording, put it in your own words, then delete this box.}
+
+We tuned the U-Net in rounds. Each round swept one hyperparameter for 100 epochs and kept
+the best value by validation PSNR for the following rounds (Table~\ref{tab:sens}). The
+\emph{learning rate} matters most: the gap from the worst to the best value is 1.9\,dB, and
+$10^{-3}$ is best. Everything about \emph{size} matters little. Widths from 16 to 96,
+depths from 1 to 5 and batch sizes from 2 to 24 all land within 0.35\,dB of each other.
+Width showed unstable results between 25 and 45 channels, and depth 6 at width 80 trained
+poorly. This fits the error budget: the task is mostly denoising, so a small network is
+already enough, and a bigger one only adds a little. Training on 25, 50, 75 and 100\% of the
+training set improves validation PSNR steadily, so more data would still help.
+
+\begin{table}[t]
+\centering
+\caption{U-Net sensitivity (validation PSNR in dB, 100 epochs per run). The spread is the
+gap between the worst and best value tested.}
+\label{tab:sens}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcc}
+\toprule
+Hyperparameter & Tested & Best (PSNR) & Spread \\
+\midrule
+Learning rate  & $10^{-5}$--$10^{-2}$ & $10^{-3}$ (27.48) & 1.88 \\
+Base width     & 16--96            & 80 (27.57) & 0.34 \\
+Depth          & 1--5              & 4 (27.55)  & 0.06 \\
+Batch size     & 2--24             & 5 (27.65)  & 0.14 \\
+Training data  & 25--100\%         & 100\% (27.65) & 0.19 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{loss_final_2000}
+\caption{Training and validation L1 loss of the final model (width 80, depth 4, batch 5,
+2,000 epochs). Validation loss is lowest at epoch 274 and then rises while training loss
+keeps falling: the model overfits the 700 training images. We keep the epoch-274 checkpoint.}
+\label{fig:loss}
+\end{figure}
+
+The final model (width 80, depth 4, batch 5, learning rate $10^{-3}$) trained for 2,000
+epochs on a GPU with 4.3\,GB of memory (Fig.~\ref{fig:loss}). Validation loss stops
+improving after about 270 epochs, and afterwards the gap between training and validation
+loss grows steadily. This is classic overfitting on a small dataset, and it is why we keep
+the checkpoint with the lowest validation loss rather than the last one.
 
 \subsubsection{Ablation}
 \label{sec:ablation}
 
-\teammate{Seth}{Fill Table~\ref{tab:ablation}. Each row changes \emph{one} thing from the base model, evaluated on \texttt{val} or \texttt{test} (say which). Then add 2--3 sentences: which component mattered most, and why you think so.}
+Table~\ref{tab:ablation} removes one component at a time from the base configuration. Each
+ablation was trained with three random seeds. \emph{Skip connections are essential}:
+without them the network scores 23.44\,dB, the same as returning the degraded input
+(23.42\,dB on validation). Our hypothesis is that the encoder throws away the fine detail
+at low resolution, so the network cannot rebuild it, and the residual connection makes
+``change nothing'' the safest output. Residual learning adds 0.28\,dB, augmentation
+0.08\,dB, and L1 beats L2 by only 0.04\,dB. Every component helps, but only the skip
+connections matter a lot.
 
 \begin{table}[t]
 \centering
-\caption{U-Net ablation. Each row changes one component of the base model.}
+\caption{U-Net ablation: best validation PSNR (dB), 100 epochs. Ablations show the mean
+$\pm$ standard deviation over 3 seeds.}
 \label{tab:ablation}
-\small
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lcc}
 \toprule
-Variant & PSNR & SSIM \\
+Variant & Val PSNR & $\Delta$ \\
 \midrule
-Base U-Net (skips, residual, L1, aug.) & \tbd & \tbd \\
--- no skip connections                 & \tbd & \tbd \\
--- no residual output                  & \tbd & \tbd \\
--- L2 loss instead of L1               & \tbd & \tbd \\
--- no augmentation                     & \tbd & \tbd \\
+Base (skips, residual, L1, aug.) & 27.65 & --- \\
+-- L2 loss instead of L1 & 27.62 $\pm$ 0.01 & $-0.04$ \\
+-- no augmentation                     & 27.57 $\pm$ 0.01 & $-0.08$ \\
+-- no residual output                  & 27.37 $\pm$ 0.01 & $-0.28$ \\
+-- no skip connections                 & 23.44 $\pm$ 0.01 & $-4.21$ \\
 \bottomrule
 \end{tabular}
 \end{table}
