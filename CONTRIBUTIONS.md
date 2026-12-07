@@ -34,5 +34,6 @@ Team Astronomical Deconvolution, CS 559 Visual Perception and Learning.
   noise, and the unseen Moffat PSF (`src/data/make_extra_tests.py`).
 - Implemented the U-Net data loader with augmentation (`src/deep/dataset.py`) and the
   prediction script (`src/deep/predict.py`).
-- Produced the failure-case analysis and figure.
-- Wrote the dataset, metrics and failure-case sections of the report.
+- Produced the success/failure-case analysis on the stress-test sets.
+- Shared the processed dataset (Google Drive link in the README).
+- Wrote the dataset, metrics, data-challenge and failure-case sections of the report.
