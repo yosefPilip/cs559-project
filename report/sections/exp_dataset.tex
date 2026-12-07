@@ -1,14 +1,16 @@
-% OWNER: Justin. The text below is a factual draft from the code; edit or replace it freely.
 \subsection{Dataset description}
 \label{sec:data}
-
-\teammate{Justin}{Draft written from the pipeline code. Edit in your own words, then delete this box.}
 
 We sample 1,000 images from Galaxy10 DECaLS~\cite{galaxy10decals} (256$\times$256 RGB,
 from the DESI Legacy Imaging Surveys~\cite{dey2019}) with a fixed seed. We center-crop
 each to 128$\times$128 and scale pixels to $[0,1]$. Images are split \emph{by source
 galaxy} into 700 training, 150 validation and 150 test images, so no galaxy appears in
 two splits.
+
+The source data was distributed as a large HDF5 file, so it was converted into processed
+PNG pairs for use in the project. The raw dataset and generated images were not committed
+to the repository. Instead, the processed data was shared separately while the manifest
+preserved the split assignments and degradation settings.
 
 Each image is degraded with Eq.~\eqref{eq:forward}. The PSF is a Gaussian with
 $\sigma$ drawn from $\{0.8, 1.2, 1.8\}$ pixels per image, $e=80$ and $\sigma_r=0.015$.

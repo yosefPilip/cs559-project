@@ -1,4 +1,3 @@
-% OWNER: Yosef (Seth and Justin: add your own challenges where marked)
 \section{Major Challenges and Solutions}
 \label{sec:challenges}
 
@@ -33,4 +32,9 @@ validation loss to avoid overfitting.
 \textbf{Three people working in parallel.} \emph{Solution:} one repository with a fixed file
 layout for data, outputs and metrics, so every method is scored by the same evaluation
 code, plus automated tests that run on every pull request.
-\teammate{Justin}{Add data challenges you hit (e.g.\ dataset size, file formats, reproducing the exact degradations).}
+
+\textbf{Large source file and reproducibility.} The source Galaxy10 DECaLS data was distributed
+as a large HDF5 file, which was not practical to store in the repository. We converted the
+selected images into processed PNG pairs and shared the processed dataset separately. A
+fixed random seed and manifest file were used to preserve the same data splits and
+degradation settings.

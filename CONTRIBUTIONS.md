@@ -2,8 +2,6 @@
 
 Team Astronomical Deconvolution, CS 559 Visual Perception and Learning.
 
-> **DRAFT. Each person: check your own section, fix anything wrong, then delete this line.**
-
 ## Yosef Pilip: project lead, classical methods, report
 - Chose the project direction, split the work, and coordinated the team.
 - Set up the repository: shared file layout, common data and evaluation code

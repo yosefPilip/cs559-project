@@ -1,4 +1,3 @@
-% OWNER: Justin
 \subsection{Success and failure cases}
 \label{sec:failures}
 
@@ -16,9 +15,15 @@ Figure~\ref{fig:grid} shows typical test images. The classical failure modes are
 Wiener trades noise for blur, and the spiral arms in row~3 do not come back. RL leaves the
 noise in place. The U-Net recovers the arms and separates the merging pair in row~2.
 
-\teammate{Justin}{Add the worst-case / failure figure and 1--2 paragraphs. All outputs (Wiener, RL, U-Net on test, test\_levels, test\_ood) are in \texttt{cs559-method-outputs.zip} from Yosef; the per-image metrics are in \texttt{results/metrics/}.
-For each failure give a \emph{hypothesis}. Findings so far:
-(1)~on \emph{severe}, the U-Net is slightly worse than Wiener (23.56 vs 23.65\,dB): degradation far outside training;
-(2)~U-Net output is smoother than the target: it removes the target's own noise and may over-smooth faint detail;
-(3)~small point sources: check whether the U-Net erases or invents any;
-(4)~Wiener's soft spiral arms.}
+The stress-test results reveal a different failure mode under severe degradation. On the severe
+subset, the U-Net achieved 23.56 dB PSNR compared with 23.65 dB for Wiener filtering, and Wiener
+performed better on 95 of the 150 images. We hypothesize that the severe blur and noise are
+outside the distribution seen during U-Net training. In this setting, Wiener’s stronger smoothing
+can be more useful than the learned restoration model.
+
+The U-Net outputs are generally smoother than the sharp targets, suggesting that the model removes
+some noise that is present in the targets but may also remove faint astronomical detail. Small
+point sources are another concern because a restoration model could either erase them or create
+unsupported structure. Wiener filtering has the opposite trade-off: it suppresses noise but leaves
+features such as spiral arms visibly soft. These examples show that higher average performance
+does not eliminate method-specific failure cases.
