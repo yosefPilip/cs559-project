@@ -42,6 +42,10 @@ python -m pip install -r requirements.txt
 python -m pytest            # shared code passes; unfinished parts show as "skipped"
 ```
 
+**Data and trained model:** the processed dataset zip and the final U-Net checkpoint
+(`final_2000.pt`) are in the team's
+[Google Drive folder](https://drive.google.com/drive/folders/1cOZ9KdVOMb_UJ7nAB3vzex2iU1W8yTZN?usp=sharing).
+
 **Data:** unzip the shared `cs559-processed-1000-with-tests.zip` into the repo root so that
 `data/processed/manifest.json` exists (1,000 galaxies: train 700 / val 150 / test 150, plus
 `test_levels` 300 and `test_ood` 150). To rebuild it from the raw Galaxy10 DECaLS file
