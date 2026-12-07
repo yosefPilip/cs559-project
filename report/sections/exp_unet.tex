@@ -1,18 +1,13 @@
-% OWNER: Seth. Drafted by Yosef from Seth's logs and notes (docs/UNET_EXPERIMENTS.md).
 \subsubsection{U-Net training and sensitivity}
 \label{sec:unet-exp}
 
-\teammate{Seth}{Drafted from your logs and notes. Check the numbers and wording, put it in your own words, then delete this box.}
-
-We tuned the U-Net in rounds. Each round swept one hyperparameter for 100 epochs and kept
-the best value by validation PSNR for the following rounds (Table~\ref{tab:sens}). The
-\emph{learning rate} matters most: the gap from the worst to the best value is 1.9\,dB, and
-$10^{-3}$ is best. Everything about \emph{size} matters little. Widths from 16 to 96,
-depths from 1 to 5 and batch sizes from 2 to 24 all land within 0.35\,dB of each other.
-Width showed unstable results between 25 and 45 channels, and depth 6 at width 80 trained
-poorly. This fits the error budget: the task is mostly denoising, so a small network is
-already enough, and a bigger one only adds a little. Training on 25, 50, 75 and 100\% of the
-training set improves validation PSNR steadily, so more data would still help.
+We tuned the U-Net in five rounds.
+Each round swept one hyperparameter for 100 epochs and kept the best value by validation loss (closest to original image) for the following rounds (Table~\ref{tab:sens}).
+We found that \emph{learning rate} matters most: the gap from the worst to the best learning rate is a PSNR of 1.9\,dB.
+Everything about model \emph{size} matters little.
+The sweeps of width, depth, and batch size all land within 0.35\,dB of each other.
+This fits our expectations, the task is mostly denoising, so a small network is already enough.
+Training on 25 to 100\% of the training set improves validation PSNR, so more data would still help.
 
 \begin{table}[t]
 \centering
@@ -43,23 +38,19 @@ keeps falling: the model overfits the 700 training images. We keep the epoch-274
 \label{fig:loss}
 \end{figure}
 
-The final model (width 80, depth 4, batch 5, learning rate $10^{-3}$) trained for 2,000
-epochs on a GPU with 4.3\,GB of memory (Fig.~\ref{fig:loss}). Validation loss stops
-improving after about 270 epochs, and afterwards the gap between training and validation
-loss grows steadily. This is classic overfitting on a small dataset, and it is why we keep
-the checkpoint with the lowest validation loss rather than the last one.
+The final model (width 80, depth 4, batch 5, learning rate $10^{-3}$) trained for 2,000 epochs on a GPU making use of 4.3\,GB of VRAM (Fig.~\ref{fig:loss}).
+Validation loss stops improving after about 270 epochs, and afterwards the gap between training and validation loss grows steadily.
+This is classic overfitting on a small dataset, and it is why we keep the checkpoint with the lowest validation loss.
 
 \subsubsection{Ablation}
 \label{sec:ablation}
 
-Table~\ref{tab:ablation} removes one component at a time from the base configuration. Each
-ablation was trained with three random seeds. \emph{Skip connections are essential}:
-without them the network scores 23.44\,dB, the same as returning the degraded input
-(23.42\,dB on validation). Our hypothesis is that the encoder throws away the fine detail
-at low resolution, so the network cannot rebuild it, and the residual connection makes
-``change nothing'' the safest output. Residual learning adds 0.28\,dB, augmentation
-0.08\,dB, and L1 beats L2 by only 0.04\,dB. Every component helps, but only the skip
-connections matter a lot.
+Table~\ref{tab:ablation} removes one component at a time from the base configuration.
+Each ablation was trained with three random seeds.
+We found that \emph{skip connections are essential}: without them the network scores 23.44\,dB, the same as returning the degraded input (23.42\,dB on validation).
+We hypothesize that the encoder step discards fine details that can't be fully reconstructed by the decoder, thus with the residual learning the best option becomes changing nothing about the original image.
+Residual learning adds 0.28\,dB, augmentation 0.08\,dB, and L1 beats L2 by only 0.04\,dB.
+Every component contributes to performance, but only the skip connections have a substantial impact.
 
 \begin{table}[t]
 \centering
