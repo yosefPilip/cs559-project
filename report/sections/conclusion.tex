@@ -17,20 +17,21 @@ since it beats even a perfect deblurrer that keeps the noise. Skip connections a
 one essential design choice. Its limit is the training distribution: under degradations
 far stronger than it was trained on, the physics-based Wiener filter catches up.
 
-\paragraph{Limitations.} Our ``sharp'' targets are DECaLS images, which are already
-seeing-limited and noisy, so we measure restoration to the survey image rather than to the
+\paragraph{Limitations} Our ``sharp'' targets are DECaLS images, which are already
+seeing-limited and noisy. Therefore we measure restoration to the survey image rather than to the
 true sky, and no method can reach a high PSNR. The degradations are synthetic and spatially
 uniform. Real PSFs vary across the field and over time. We train and test on
 $128{\times}128$ crops of 1,000 galaxies, which is small for a 48.5M-parameter network.
 Finally, PSNR and SSIM do not measure what astronomers need, such as accurate fluxes, shapes
 and the absence of invented structure.
 
-\paragraph{Impact.} The lesson carries beyond astronomy. In any low-light imaging problem,
-such as microscopy or medical imaging, measuring how much error comes from blur and how
-much from noise \emph{before} choosing a method tells you whether better deconvolution or
+\paragraph{Impact} The lesson carries beyond astronomy.
+In any low-light imaging problem, such as microscopy or medical imaging, measuring the amount of error that comes from either blur or noise \emph{before} choosing a method informs you whether an improvement in deconvolution or denoising is the optimal choice.
+
+better deconvolution or
 better denoising is what will help.
 
-\paragraph{Future work.}
+\paragraph{Future work}
 (1)~\emph{Combine the two approaches.} Unrolled networks such as Deep Wiener
 Deconvolution~\cite{dong2020deepwiener} put the known PSF into a learned pipeline. Our
 results suggest the learned part should focus on the noise.

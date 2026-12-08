@@ -8,10 +8,10 @@ constant. Richardson--Lucy~\cite{richardson1972,lucy1974} maximises the Poisson 
 with a multiplicative update that keeps the image non-negative and preserves flux, and it
 remains standard in astronomy. Its weakness is semi-convergence: later iterations amplify
 noise~\cite{starck2002}.
-\emph{Deep restoration.} U-Net~\cite{ronneberger2015} pairs a context-gathering encoder with
+\emph{Deep restoration} U-Net~\cite{ronneberger2015} pairs a context-gathering encoder with
 a decoder, and skip connections restore pixel detail. DnCNN~\cite{zhang2017dncnn} showed that
 predicting a residual correction eases training. We use both ideas.
-\emph{Astronomy.} Schawinski \etal~\cite{schawinski2017} recovered galaxy features with a GAN
+In astronomy, Schawinski \etal~\cite{schawinski2017} recovered galaxy features with a GAN
 but warned of hallucination. Sureau \etal~\cite{sureau2020} combined networks with
 space-variant PSF models. BlurXTerminator~\cite{blurxterminator} brings learned
 deconvolution to amateur astrophotography. Our data come from Galaxy10

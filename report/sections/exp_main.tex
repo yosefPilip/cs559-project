@@ -26,7 +26,7 @@ U-Net (ours)               & \textbf{27.35} & \textbf{0.600} & \textbf{25.05} & 
 
 Table~\ref{tab:main} is the headline result.
 
-\paragraph{Classical methods barely beat doing nothing.}
+\paragraph{Classical methods provide minimal improvement}
 Even with the exact PSF, the best classical method, Wiener, gains only $0.6$\,dB PSNR over
 the degraded input on the standard test set. RL, at its best setting of one iteration, ends
 up $0.3$\,dB \emph{below} it. Wiener's SSIM gain is larger ($0.40\to0.50$) because it
@@ -34,9 +34,9 @@ removes most of the pixel noise, which SSIM penalises heavily. On the harder set
 gains $3$--$5$\,dB. Its output scores about 24\,dB no matter how degraded the input was, so
 it behaves more like a strong smoother whose result depends little on the input quality.
 
-\paragraph{The U-Net wins wherever it is in range.}
+\paragraph{The U-Net outperforms wherever it is in scope}
 Without any knowledge of the PSF, the U-Net reaches 27.35\,dB / 0.600 SSIM on the test set:
-$+4.0$\,dB over the input and $+3.4$\,dB over Wiener. It beats Wiener on \emph{every one} of
+$+4.0$\,dB over the input and $+3.4$\,dB over Wiener. It outperforms Wiener on \emph{every one} of
 the 150 test galaxies, and it visibly restores structure such as spiral arms
 (Fig.~\ref{fig:grid}). It also generalises to the unseen Moffat PSF ($+1.4$\,dB over Wiener,
 which was given the true Moffat kernel; better on 149 of 150 images) and to the strong level
@@ -45,7 +45,7 @@ times the noise of anything in training, does it fall slightly behind Wiener
 ($-0.1$\,dB, $-0.04$ SSIM). Wiener's explicit PSF and global regulariser do not depend on
 the training distribution (Sec.~\ref{sec:failures}).
 
-\paragraph{Where the error comes from.}
+\paragraph{Where the error comes from}
 To understand these results, we split each image's error into a blur part and a noise part
 (Table~\ref{tab:budget}). Because we know the PSF $h$, we can compute the blurred but
 noiseless image $h*x$. Then $\text{PSNR}(x, h{*}x)$ is the score the input would get if it
@@ -55,8 +55,8 @@ including the mildest, \emph{noise costs more than blur}: removing all noise wou
 test input from about 23\,dB to 27--31\,dB, while removing all blur would leave it at about
 25\,dB. This \emph{noise-limited} regime explains the classical results. Deconvolution
 amplifies high frequencies, and on this data the high frequencies are mostly noise. With a
-single $K$ tuned on the mixed validation set, Wiener even \emph{hurts} the mildest blur
-($\sigma{=}0.8$, $-1.0$\,dB). The U-Net beats the noise-only column at every level: it
+single $K$ tuned on the mixed validation set, Wiener \emph{degrades} even the mildest blur
+($\sigma{=}0.8$, $-1.0$\,dB). The U-Net outperforms the noise-only column at every level: it
 does better than a perfect deblurrer could, so most of its gain comes from learned
 \emph{denoising}. That is exactly the part the classical methods lack.
 
