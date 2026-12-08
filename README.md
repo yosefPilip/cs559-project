@@ -30,16 +30,13 @@ method shows up in the scoring, the results table and the comparison figures aut
 | Yosef ([@yosefPilip](https://github.com/yosefPilip)) | Lead. Classical baselines, check-in, report assembly | `src/classical/` |
 | Seth | U-Net model, training, loss curves, ablations | `src/deep/unet.py`, `src/deep/train.py` |
 | Zermatox | Data, U-Net data loader + prediction, failure figures | `src/data/`, `src/deep/dataset.py`, `src/deep/predict.py`, `src/eval/make_figures.py` |
-
-Every file you own starts with `OWNER:` and has `TODO` steps inside.
-
 ## Setup
 
 ```bash
 git clone git@github.com:yosefPilip/cs559-project.git
 cd cs559-project
 python -m pip install -r requirements.txt
-python -m pytest            # shared code passes; unfinished parts show as "skipped"
+python -m pytest            # 15 tests, all should pass
 ```
 
 **Data and trained model:** the processed dataset zip and the final U-Net checkpoint

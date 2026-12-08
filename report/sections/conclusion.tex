@@ -25,14 +25,10 @@ $128{\times}128$ crops of 1,000 galaxies, which is small for a 48.5M-parameter n
 Finally, PSNR and SSIM do not measure what astronomers need, such as accurate fluxes, shapes
 and the absence of invented structure.
 
-\paragraph{Challenges and impact.} There is no sharp-and-blurry pair of the real sky, so we
-built supervised pairs by degrading survey images and recorded the exact PSF of each one.
-This made a fair, per-image comparison with the classical methods possible. Our compute
-was limited: the classical study runs on a laptop CPU in minutes, while the final U-Net needed
-a GPU (4.3\,GB of memory for 2,000 epochs). The broader point carries beyond astronomy. In any low-light imaging problem, such as
-microscopy or medical imaging, measuring how much error comes from blur and how much from
-noise \emph{before} choosing a method tells you whether better deconvolution or better
-denoising is what will help.
+\paragraph{Impact.} The lesson carries beyond astronomy. In any low-light imaging problem,
+such as microscopy or medical imaging, measuring how much error comes from blur and how
+much from noise \emph{before} choosing a method tells you whether better deconvolution or
+better denoising is what will help.
 
 \paragraph{Future work.}
 (1)~\emph{Combine the two approaches.} Unrolled networks such as Deep Wiener

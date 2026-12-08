@@ -1,32 +1,31 @@
 # Report
 
-**IEEE conference format** (`IEEEtran`, 12pt, two columns, single spacing), max 8 pages. Currently 7 pages including references, so about 1.5 pages are left for the U-Net and failure-case material.
-The course's required sections, in order: Title, Abstract (100–300 words), Introduction, Task Description, Major Challenges and Solutions, Experiments (dataset description, evaluation metrics, major results and analysis), Conclusion.
+**IEEE conference format** (`IEEEtran` V1.8b, the same class as the course's `format.zip`; 12pt, two columns, single spacing). Final length: 8 pages including references (the maximum).
+Sections, in the course's required order: Title, Abstract (100–300 words; ours is 272), Introduction, Task Description, Major Challenges and Solutions, Experiments (dataset description, evaluation metrics, major results and analysis), Conclusion.
 
-**Each section is its own file, and each file has one owner.** Edit only your own files, so nobody overwrites anyone.
-The orange `[Name]` boxes (`\teammate{...}`) and orange `??` (`\tbd`) mark what is still missing. Delete every box and `??` before submitting.
+Each section is its own file:
 
-| Section | File in `sections/` | Owner | Status |
-|---|---|---|---|
-| Abstract | `abstract.tex` | Yosef | written; U-Net numbers are `??` |
-| I. Introduction + related work | `introduction.tex`, `related_work.tex` | Yosef | done |
-| II. Task Description | `task.tex` | Yosef | done |
-| III. Methods: classical | `method_classical.tex` | Yosef | done |
-| III. Methods: U-Net | `method_unet.tex` | Seth | draft from the code; check it against the final run |
-| IV. Major Challenges and Solutions | `challenges.tex` | Yosef | done; Seth and Justin each add one challenge (boxes) |
-| V-A. Dataset description | `exp_dataset.tex` | Justin | draft from the code; edit it, then delete the box |
-| V-B. Evaluation metrics | `exp_setup.tex` | Justin | draft; Seth adds the hardware and training time |
-| V-C. Main comparison + error budget | `exp_main.tex` | Yosef | classical done; U-Net row is `??` |
-| V-C. Classical sensitivity | `exp_classical.tex` | Yosef | done |
-| V-C. U-Net training, sensitivity, ablation | `exp_unet.tex` | Seth | to write |
-| V-D. Success and failure cases | `exp_failures.tex` | Justin | to write; the grid is in place |
-| VI. Conclusion | `conclusion.tex` | Yosef | done; U-Net sentences pending |
+| Section | File in `sections/` | Written by |
+|---|---|---|
+| Abstract | `abstract.tex` | Yosef |
+| I. Introduction + related work | `introduction.tex`, `related_work.tex` | Yosef |
+| II. Task Description | `task.tex` | Yosef |
+| III. Methods: classical | `method_classical.tex` | Yosef |
+| III. Methods: U-Net | `method_unet.tex` | Seth |
+| IV. Major Challenges and Solutions | `challenges.tex` | Yosef, Seth, Justin |
+| V-A. Dataset description | `exp_dataset.tex` | Justin |
+| V-B. Evaluation metrics | `exp_setup.tex` | Justin, Seth |
+| V-C. Main comparison + error budget | `exp_main.tex` | Yosef |
+| V-C. Classical sensitivity | `exp_classical.tex` | Yosef |
+| V-C. U-Net training, sensitivity, ablation | `exp_unet.tex` | Seth |
+| V-D. Success and failure cases | `exp_failures.tex` | Justin |
+| VI. Conclusion | `conclusion.tex` | Yosef |
 
 ## Build
 
 ```
 cd report
-latexmk -pdf main.tex        # or: pdflatex main; bibtex main; pdflatex main; pdflatex main
+pdflatex main; bibtex main; pdflatex main; pdflatex main    # (latexmk also works if Perl is installed)
 ```
 No LaTeX installed? Zip this `report/` folder and upload it to Overleaf (New Project → Upload Project).
 

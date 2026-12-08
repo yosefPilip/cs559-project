@@ -18,11 +18,9 @@ Team Astronomical Deconvolution, CS 559 Visual Perception and Learning.
 - Prepared the presentation.
 
 ## Seth Blanchard: U-Net lead
-- Designed and implemented the configurable U-Net (`src/deep/unet.py`): depth, width, skip
-  connections and residual output.
-- Wrote the training pipeline (`src/deep/train.py`) with loss logging, checkpointing and
-  ablation flags.
-- Ran the learning-rate and width sensitivity study and trained the final model.
+- Designed and implemented the configurable U-Net (`src/deep/unet.py`): depth, width, skip connections and residual output.
+- Wrote the training pipeline (`src/deep/train.py`) with loss logging, checkpointing, ablation flags, and controllable hyperparameters.
+- Ran the sensitivity study and trained the final model.
 - Ran the ablation study.
 - Wrote the U-Net method, training, sensitivity and ablation sections of the report.
 
