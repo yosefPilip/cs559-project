@@ -24,7 +24,7 @@ identity baseline. The test sets are used exactly once, and two stress-test sets
 PSF-mismatch sweep measure robustness rather than a single number.
 
 \textbf{Small dataset, limited compute.} We have 700 training images, and the classical
-study ran on a laptop CPU. With the U-Net model running on a GPU making heavy use of VRAM.
+study ran on a laptop CPU, while the U-Net needed a GPU.
 \emph{Solution:} $128{\times}128$ crops, flip and rotation augmentation (8$\times$ more views), residual learning, and checkpoint selection on validation loss to avoid overfitting.
 
 \textbf{Three people working in parallel.} \emph{Solution:} one repository with a fixed file
@@ -40,4 +40,4 @@ degradation settings.
 \textbf{Access to powerful computation.}
 U-Net model training started on Google Colab using the T4 GPU.
 Experiments quickly used up available free credits.
-\emph{Solution:} switched use to a desktop GPU the RTX 4060 Ti with 16 GB of VRAM.
+\emph{Solution:} we switched to a desktop RTX 4060 Ti GPU with 16\,GB of VRAM.

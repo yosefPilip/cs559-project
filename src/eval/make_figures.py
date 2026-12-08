@@ -10,8 +10,8 @@ Everything is saved to results/figures/. File formats this script expects:
     results/logs/<run>.csv           columns: epoch, train_loss, val_loss   (deep training)
     results/sweeps/<name>.csv        columns: <param>, psnr, ssim           (any sweep)
 
-TODO (Zermatox): `failures` gallery (worst-N images per method by PSNR, from
-results/metrics/<method>__<split>.csv) and per-blur-level curves for test_levels.
+Per-image metrics for picking success/failure cases are in
+results/metrics/<method>__<split>.csv.
 """
 
 from __future__ import annotations
